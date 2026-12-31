@@ -15,5 +15,144 @@
     },
     "keywords": ["rabbit", "mushroom cloud", "boom", "kuanian", "tuzi", "luobo", "moguyun"],
     "createdAt": "2026-12-31"
+  },
+  {
+    "id": "cat-with-warning-light",
+    "title": {
+      "zh": "猫猫警报",
+      "en": "Cat on Alert"
+    },
+    "gif": "/memes/cat-with-warning-light.gif",
+    "poster": "/memes/posters/cat-with-warning-light.webp",
+    "width": 400,
+    "height": 400,
+    "tags": {
+      "zh": [
+        "猫",
+        "警报"
+      ],
+      "en": [
+        "cat",
+        "alarm"
+      ]
+    },
+    "keywords": [
+      "cat",
+      "with",
+      "warning",
+      "light"
+    ],
+    "createdAt": "2026-12-31"
+  },
+  {
+    "id": "cats-handshake-deal",
+    "title": {
+      "zh": "握个爪，成交",
+      "en": "Shake on It"
+    },
+    "gif": "/memes/cats-handshake-deal.gif",
+    "poster": "/memes/posters/cats-handshake-deal.webp",
+    "width": 400,
+    "height": 400,
+    "tags": {
+      "zh": [
+        "猫",
+        "握手"
+      ],
+      "en": [
+        "cat",
+        "handshake"
+      ]
+    },
+    "keywords": [
+      "cats",
+      "handshake",
+      "deal"
+    ],
+    "createdAt": "2026-12-31"
+  },
+  {
+    "id": "kitten-in-puffer-jacket",
+    "title": {
+      "zh": "小猫穿羽绒服",
+      "en": "Kitten in a Puffer Jacket"
+    },
+    "gif": "/memes/kitten-in-puffer-jacket.gif",
+    "poster": "/memes/posters/kitten-in-puffer-jacket.webp",
+    "width": 320,
+    "height": 320,
+    "tags": {
+      "zh": [
+        "猫",
+        "羽绒服"
+      ],
+      "en": [
+        "cat",
+        "puffer jacket"
+      ]
+    },
+    "keywords": [
+      "kitten",
+      "in",
+      "puffer",
+      "jacket"
+    ],
+    "createdAt": "2026-12-31"
+  },
+  {
+    "id": "orange-cat-holding-kitten",
+    "title": {
+      "zh": "橘猫抱小猫",
+      "en": "Orange Cat Holding a Kitten"
+    },
+    "gif": "/memes/orange-cat-holding-kitten.gif",
+    "poster": "/memes/posters/orange-cat-holding-kitten.webp",
+    "width": 400,
+    "height": 278,
+    "tags": {
+      "zh": [
+        "猫",
+        "拥抱"
+      ],
+      "en": [
+        "cat",
+        "hug"
+      ]
+    },
+    "keywords": [
+      "orange",
+      "cat",
+      "holding",
+      "kitten"
+    ],
+    "createdAt": "2026-12-31"
+  },
+  {
+    "id": "two-orange-cats-cuddling",
+    "title": {
+      "zh": "两只橘猫贴贴",
+      "en": "Two Orange Cats Cuddling"
+    },
+    "gif": "/memes/two-orange-cats-cuddling.gif",
+    "poster": "/memes/posters/two-orange-cats-cuddling.webp",
+    "width": 240,
+    "height": 210,
+    "tags": {
+      "zh": [
+        "猫",
+        "贴贴"
+      ],
+      "en": [
+        "cat",
+        "cuddle"
+      ]
+    },
+    "keywords": [
+      "two",
+      "orange",
+      "cats",
+      "cuddling"
+    ],
+    "createdAt": "2026-12-31"
   }
 ]
