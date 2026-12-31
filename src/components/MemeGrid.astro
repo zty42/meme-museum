@@ -107,7 +107,6 @@ const { memes } = Astro.props;
       searchPlaceholder: '搜索标签、标题或梗词（/）',
       searchLabel: '搜索标签、标题或梗词',
       clearLabel: '清空搜索',
-      closeLabel: '关闭详情',
       emptyTitle: '没有找到匹配的 GIF',
       emptyReset: '显示全部',
     },
@@ -117,7 +116,6 @@ const { memes } = Astro.props;
       searchPlaceholder: 'Search tags, titles, or keywords (/)',
       searchLabel: 'Search tags, titles, or keywords',
       clearLabel: 'Clear search',
-      closeLabel: 'Close details',
       emptyTitle: 'No matching GIFs',
       emptyReset: 'Show all',
     },
@@ -133,29 +131,13 @@ const { memes } = Astro.props;
   const emptyTitleEl = document.getElementById('empty-title');
   const resetEmptyBtn = document.getElementById('reset-filters-empty');
 
-  // Detail Sidebar elements
-  const sidebar = document.getElementById('detail-sidebar');
-  const backdrop = document.getElementById('sidebar-backdrop');
-  const sidebarClose = document.getElementById('sidebar-close');
-  const sidebarDate = document.getElementById('sidebar-date');
-  const sidebarImg = document.getElementById('sidebar-img') as HTMLImageElement | null;
-  const sidebarTitle = document.getElementById('sidebar-title');
-  const sidebarMeta = document.getElementById('sidebar-meta');
-  const sidebarTags = document.getElementById('sidebar-tags');
-
-  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const preloadedGifs = new Set<string>();
+  import { enablePlayback } from '../lib/playback';
+  const stopPlayback = enablePlayback(cards);
   let queryText = '';
   let currentLang: Locale = 'zh';
-  let activeCard: HTMLElement | null = null;
 
   function getCardTitle(card: HTMLElement, lang: Locale): string {
     return (lang === 'en' ? card.dataset.titleEn : card.dataset.titleZh) ?? '';
-  }
-
-  function getCardTags(card: HTMLElement, lang: Locale): string[] {
-    const raw = (lang === 'en' ? card.dataset.tagsEn : card.dataset.tagsZh) ?? '';
-    return raw.split(',').filter(Boolean);
   }
 
   function applyLocale(lang: Locale, persist = false) {
@@ -168,20 +150,16 @@ const { memes } = Astro.props;
     if (searchInput) searchInput.placeholder = dict.searchPlaceholder;
     if (searchLabel) searchLabel.textContent = dict.searchLabel;
     if (searchClear) searchClear.setAttribute('aria-label', dict.clearLabel);
-    if (sidebarClose) sidebarClose.setAttribute('aria-label', dict.closeLabel);
     if (emptyTitleEl) emptyTitleEl.textContent = dict.emptyTitle;
     if (resetEmptyBtn) resetEmptyBtn.textContent = dict.emptyReset;
 
     for (const card of cards) {
       const title = getCardTitle(card, lang);
-      const btn = card.querySelector<HTMLButtonElement>('.cell-button');
+      const btn = card.querySelector<HTMLAnchorElement>('.cell-button');
       const img = card.querySelector<HTMLImageElement>('.artwork-img');
+      if (btn) btn.search = lang === 'en' ? '?lang=en' : '';
       if (btn) btn.setAttribute('aria-label', title);
       if (img) img.alt = title;
-    }
-
-    if (activeCard && sidebar?.dataset.open === 'true') {
-      renderSidebarContent(activeCard);
     }
 
     if (persist) {
@@ -202,123 +180,6 @@ const { memes } = Astro.props;
     event.preventDefault();
     resetSearch();
   });
-
-  // --- Detail Sidebar ---
-  function renderSidebarContent(card: HTMLElement) {
-    const title = getCardTitle(card, currentLang);
-    const gif = card.dataset.gif ?? '';
-    const width = card.dataset.width ?? '';
-    const height = card.dataset.height ?? '';
-    const created = card.dataset.created ?? '';
-    const tags = getCardTags(card, currentLang);
-
-    if (sidebarDate) sidebarDate.textContent = created || 'GIF';
-    if (sidebarTitle) sidebarTitle.textContent = title;
-    if (sidebarImg) {
-      sidebarImg.src = gif;
-      sidebarImg.alt = title;
-    }
-    if (sidebarMeta) {
-      sidebarMeta.textContent = width && height ? `${width} × ${height} px` : '';
-    }
-    if (sidebarTags) {
-      sidebarTags.innerHTML = '';
-      for (const tag of tags) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'sidebar-tag-btn';
-        btn.textContent = `#${tag}`;
-        btn.addEventListener('click', () => {
-          queryText = tag;
-          if (searchInput) searchInput.value = tag;
-          applySearch(true);
-          closeSidebar();
-        });
-        sidebarTags.appendChild(btn);
-      }
-    }
-  }
-
-  function openSidebar(card: HTMLElement) {
-    if (!sidebar || !backdrop) return;
-    activeCard = card;
-    renderSidebarContent(card);
-    backdrop.hidden = false;
-    sidebar.dataset.open = 'true';
-    sidebar.setAttribute('aria-hidden', 'false');
-    sidebarClose?.focus();
-  }
-
-  function closeSidebar() {
-    if (!sidebar || !backdrop) return;
-    activeCard = null;
-    delete sidebar.dataset.open;
-    sidebar.setAttribute('aria-hidden', 'true');
-    backdrop.hidden = true;
-  }
-
-  sidebarClose?.addEventListener('click', closeSidebar);
-  backdrop?.addEventListener('click', closeSidebar);
-
-  // --- Hover GIF playback ---
-  function startPlayback(card: HTMLElement) {
-    if (card.dataset.hasPoster !== 'true') return;
-    const gifUrl = card.dataset.gif;
-    const img = card.querySelector<HTMLImageElement>('.artwork-img');
-    if (!gifUrl || !img) return;
-
-    card.dataset.playing = 'true';
-    if (preloadedGifs.has(gifUrl)) {
-      img.src = gifUrl;
-      return;
-    }
-
-    const loader = new Image();
-    loader.onload = () => {
-      preloadedGifs.add(gifUrl);
-      if (card.dataset.playing === 'true') {
-        img.src = gifUrl;
-      }
-    };
-    loader.src = gifUrl;
-  }
-
-  function stopPlayback(card: HTMLElement) {
-    if (card.dataset.hasPoster !== 'true') return;
-    const posterUrl = card.dataset.poster;
-    const img = card.querySelector<HTMLImageElement>('.artwork-img');
-    if (!posterUrl || !img) return;
-
-    delete card.dataset.playing;
-    img.src = posterUrl;
-  }
-
-  for (const card of cards) {
-    const trigger = card.querySelector<HTMLButtonElement>('.cell-button');
-
-    card.addEventListener('pointerenter', (event) => {
-      if (event.pointerType === 'touch' || reducedMotionQuery.matches) return;
-      startPlayback(card);
-    });
-
-    card.addEventListener('pointerleave', (event) => {
-      if (event.pointerType === 'touch') return;
-      stopPlayback(card);
-    });
-
-    trigger?.addEventListener('focus', () => {
-      if (reducedMotionQuery.matches) return;
-      startPlayback(card);
-    });
-
-    trigger?.addEventListener('blur', () => {
-      stopPlayback(card);
-    });
-
-    trigger?.addEventListener('click', () => {
-      openSidebar(card);
-    });
-  }
 
   // --- Search & URL sync ---
   function syncUrl() {
@@ -375,9 +236,7 @@ const { memes } = Astro.props;
 
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
-      if (sidebar?.dataset.open === 'true') {
-        closeSidebar();
-      } else if (document.activeElement === searchInput && queryText) {
+      if (document.activeElement === searchInput && queryText) {
         resetSearch();
       }
     } else if (

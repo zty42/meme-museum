@@ -63,3 +63,18 @@ a {
     scroll-behavior: auto !important;
   }
 }
+
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-group(*) {
+  animation-duration: 250ms;
+  animation-timing-function: var(--ease-gallery);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

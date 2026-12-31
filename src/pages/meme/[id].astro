@@ -1,0 +1,160 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MemeCard from '../../components/MemeCard.astro';
+import { getAllMemes, type MemeItem } from '../../lib/memes';
+
+export async function getStaticPaths() {
+  const memes = await getAllMemes();
+  return memes.map((meme, index) => ({ params: { id: meme.id }, props: { memes, index } }));
+}
+
+interface Props { memes: MemeItem[]; index: number }
+const { memes, index } = Astro.props;
+const meme = memes[index];
+const tags = new Set([...meme.tags.zh, ...meme.tags.en]);
+const related = memes.filter(item => item.id !== meme.id)
+  .map(item => ({ item, score: [...item.tags.zh, ...item.tags.en].filter(tag => tags.has(tag)).length }))
+  .filter(({ score }) => score > 0)
+  .sort((a, b) => b.score - a.score).slice(0, 8);
+const locales = ['zh', 'en'] as const;
+---
+<BaseLayout title={`${meme.title.zh} · Funny Meme`} description={meme.title.en}>
+  <header>
+    <a id="back" href="/">← <span lang="zh">返回</span><span lang="en">Back</span></a>
+    <a class="brand" href="/">Funny Meme</a>
+    <button id="language"><span lang="zh">EN</span><span lang="en">中文</span></button>
+  </header>
+  <main>
+    <section>
+      <figure>
+        <img src={meme.gif} alt={meme.title.zh} width={meme.width} height={meme.height}
+          style={`view-transition-name: gif-${meme.id}`} />
+      </figure>
+      <article>
+        <h1>{locales.map(lang => <span lang={lang}>{meme.title[lang]}</span>)}</h1>
+        <p>GIF · {meme.width} × {meme.height} px {meme.createdAt && ` · ${meme.createdAt}`}</p>
+        {locales.map(lang => (
+          <div class="tags" lang={lang}>
+            {meme.tags[lang].map(tag => <a href={`/?q=${encodeURIComponent(tag)}&lang=${lang}`}>#{tag}</a>)}
+          </div>
+        ))}
+        <div class="actions">
+          <a download={`${meme.id}.gif`} href={meme.gif}>
+            ↓ <span lang="zh">下载 GIF</span><span lang="en">Download GIF</span>
+          </a>
+          <button id="copy" aria-live="polite"></button>
+        </div>
+      </article>
+      {memes.length > 1 && [-1, 1].map(step => (
+        <a class={step < 0 ? 'prev' : 'next'} href={`/meme/${memes[(index + step + memes.length) % memes.length].id}/`}>
+          {step < 0 ? '‹' : '›'}
+        </a>
+      ))}
+    </section>
+    {related.length > 0 && <>
+      <h2><span lang="zh">相关推荐</span><span lang="en">Related</span></h2>
+      <div class="related">{related.map(({ item }) => <MemeCard meme={item} />)}</div>
+    </>}
+  </main>
+</BaseLayout>
+
+<script>
+  import { enablePlayback } from '../../lib/playback';
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-meme-card]'));
+  enablePlayback(cards);
+  const back = document.querySelector<HTMLAnchorElement>('#back')!;
+  const copy = document.querySelector<HTMLButtonElement>('#copy')!;
+  const url = new URL(location.href);
+  let lang = url.searchParams.get('lang');
+  try { lang ??= localStorage.getItem('meme-lang'); } catch {}
+  let english = lang === 'en';
+  function render() {
+    const locale = english ? 'en' : 'zh';
+    document.documentElement.lang = english ? 'en' : 'zh-CN';
+    const title = document.querySelector(`h1 [lang="${locale}"]`)!.textContent!;
+    document.title = title + ' · Funny Meme';
+    document.querySelector('figure img')!.setAttribute('alt', title);
+    copy.textContent = english ? 'Copy link' : '复制链接';
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('a:not([download]):not(.tags a)')) {
+      link.search = english ? '?lang=en' : '';
+    }
+    document.querySelector('.prev')?.setAttribute('aria-label', english ? 'Previous' : '上一张');
+    document.querySelector('.next')?.setAttribute('aria-label', english ? 'Next' : '下一张');
+    for (const card of cards) {
+      const label = (english ? card.dataset.titleEn : card.dataset.titleZh)!;
+      card.querySelector('a')!.setAttribute('aria-label', label);
+      card.querySelector('img')!.alt = label;
+    }
+  }
+  render();
+  document.querySelector('#language')!.addEventListener('click', () => {
+    english = !english;
+    const locale = english ? 'en' : 'zh';
+    try { localStorage.setItem('meme-lang', locale); } catch {}
+    url.searchParams.set('lang', locale);
+    history.replaceState(history.state, '', url);
+    render();
+  });
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      copy.textContent = english ? 'Copied' : '已复制';
+      setTimeout(render, 1600);
+    } catch {
+      prompt(english ? 'Copy link' : '复制链接', location.href);
+    }
+  };
+  if (document.referrer && history.length > 1) {
+    const from = new URL(document.referrer);
+    if (from.origin === location.origin && (from.pathname === '/' || from.pathname.startsWith('/meme/'))) {
+      back.onclick = event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        history.back();
+      };
+    }
+  }
+  window.addEventListener('keydown', event => {
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+    if (event.key === 'Escape') back.click();
+    if (event.key === 'ArrowLeft') document.querySelector<HTMLAnchorElement>('.prev')?.click();
+    if (event.key === 'ArrowRight') document.querySelector<HTMLAnchorElement>('.next')?.click();
+  });
+</script>
+
+<style>
+  :global(html[lang="en"]) [lang="zh"], :global(html[lang="zh-CN"]) [lang="en"] { display: none; }
+  a { text-decoration: none; }
+  button { background: none; border: none; cursor: pointer; padding: 0; }
+  header, main { width: min(1160px, 92%); margin: auto; font: 14px var(--font-ui); }
+  header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 24px 0; }
+  header > * { justify-self: start; padding: 12px; }
+  #language { justify-self: end; }
+  .brand { font: 28px var(--font-display); background: var(--color-surface); padding: 8px 24px; border-radius: var(--radius-pill); }
+  section { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: center;
+    gap: 8%; padding: 64px 10%; min-height: 62vh; }
+  figure { margin: 0; display: grid; place-items: center; }
+  img { height: auto; max-height: 52vh; object-fit: contain; }
+  article, figure { min-width: 0; overflow-wrap: anywhere; }
+  h1, h2 { font: 400 clamp(26px, 3vw, 42px)/1.3 var(--font-display); margin: 0; }
+  p { color: var(--color-muted); margin: 14px 0 24px; }
+  .tags, .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .tags { color: var(--color-body); }
+  .tags a:hover { text-decoration: underline; }
+  .actions { margin-top: 32px; }
+  .actions > *, .prev, .next { background: var(--color-surface); padding: 15px 22px; border-radius: var(--radius-pill); }
+  .actions a { background: var(--color-ink); color: var(--color-surface); }
+  .prev, .next { position: absolute; top: 50%; transform: translateY(-50%); font: 32px/44px var(--font-text); padding: 0; width: 44px; text-align: center; }
+  .prev { left: 0; }
+  .next { right: 0; }
+  h2 { font-size: 26px; margin: 48px 0 32px; }
+  .related { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; padding-bottom: 64px; }
+  @media (max-width: 740px) {
+    section { display: block; padding: 16px 4% 0; }
+    figure { height: 40svh; padding: 0 40px; margin-bottom: 32px; }
+    img { max-height: 40svh; }
+    .prev, .next { top: calc(20svh + 16px); }
+    .related { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .brand { font-size: 22px; padding-inline: 16px; }
+  }
+</style>

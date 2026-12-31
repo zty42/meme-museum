@@ -31,18 +31,13 @@ const displayHeight = Math.round(meme.height * scale);
   data-id={meme.id}
   data-title-zh={meme.title.zh}
   data-title-en={meme.title.en}
-  data-tags-zh={meme.tags.zh.join(',')}
-  data-tags-en={meme.tags.en.join(',')}
   data-search={searchText}
   data-gif={meme.gif}
   data-poster={meme.poster ?? ''}
   data-has-poster={hasPoster ? 'true' : 'false'}
-  data-width={meme.width}
-  data-height={meme.height}
-  data-created={meme.createdAt ?? ''}
 >
-  <button
-    type="button"
+  <a
+    href={`/meme/${meme.id}/`}
     class="cell-button"
     aria-label={meme.title.zh}
   >
@@ -52,6 +47,7 @@ const displayHeight = Math.round(meme.height * scale);
     >
       <img
         src={initialSrc}
+        style={`view-transition-name: gif-${meme.id}`}
         alt={meme.title.zh}
         width={displayWidth}
         height={displayHeight}
@@ -60,7 +56,7 @@ const displayHeight = Math.round(meme.height * scale);
         class="artwork-img"
       />
     </span>
-  </button>
+  </a>
 </article>
 
 <style>
