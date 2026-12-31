@@ -43,7 +43,7 @@ pnpm run preview
 
 1. 将 `.gif` 文件放入 `public/memes/`（例如 `public/memes/my-meme.gif`）。
 2. 运行 `pnpm run posters`，脚本会自动提取第 0 帧生成 `public/memes/posters/my-meme.webp` 并打印图片宽高。
-3. 在 `src/data/memes.json` 中新增一条记录（完整字段说明见 [AGENTS.md](AGENTS.md)）。
+3. 在 `src/data/memes.json` 中新增一条记录（完整字段说明和入库流程见[表情包入库指南](docs/meme-import.md)）。
 
 > `public/memes/posters/` 已加入 `.gitignore`，无需提交到 Git 仓库，构建时会自动重新生成。
 

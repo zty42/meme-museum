@@ -14,6 +14,7 @@ This file provides guidance for AI coding agents working on **Meme Museum** (`fu
 
 ```bash
 pnpm run dev        # Start Astro dev server
+pnpm run preview-gif <file.gif>  # Print the temporary path of a local 3×3 PNG preview
 pnpm run posters    # Incrementally generate WebP posters from public/memes/*.gif (pass --force to rebuild all)
 pnpm run check      # Run astro check (validates TypeScript, Astro templates, and memes.json Zod schema)
 pnpm run build      # Generate missing posters + build static site to ./dist
@@ -22,53 +23,9 @@ pnpm run preview    # Preview ./dist locally with Wrangler
 
 > Tip: In sandboxed environments without write access to user preferences, prefix Astro commands with `ASTRO_TELEMETRY_DISABLED=1`.
 
-## `src/data/memes.json` Data Format
+## Meme imports
 
-`src/data/memes.json` must be a JSON array of meme objects validated strictly by the Zod schema in `src/content.config.ts`.
-
-### Schema Definition
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `id` | `string` | Yes | Unique slug identifier (non-empty, kebab-case recommended, e.g. `"friday-deploy"`). Used as the collection entry ID and DOM `data-id`. |
-| `title` | `{ zh: string; en: string }` | Yes | Bilingual display title. Both `zh` and `en` must be non-empty strings. |
-| `gif` | `string` | Yes | Path or URL to the animated GIF. Must start with `/` (e.g. `"/memes/foo.gif"`) or `http://` / `https://`. |
-| `poster` | `string` | No | Path or URL to the static preview image (typically `"/memes/posters/<id>.webp"`). Must start with `/` or `http(s)://`. If omitted, the card gracefully loads `gif` directly. |
-| `width` | `number` | Yes | Natural pixel width of the GIF (positive integer). Used for aspect-ratio reservation and museum-salon proportional sizing. |
-| `height` | `number` | Yes | Natural pixel height of the GIF (positive integer). |
-| `tags` | `{ zh: string[]; en: string[] }` | Yes | Bilingual tags displayed in the detail sidebar and indexed for cross-language search. Each array defaults to `[]`; every tag must be a non-empty string. Do not include a leading `#` (the UI prepends `#`). |
-| `keywords` | `string[]` | No | Additional hidden search aliases (e.g. pinyin, slang, synonyms). Indexed for search, never displayed in the UI. Defaults to `[]`. |
-| `source` | `string` | No | Optional internal/reference source note. |
-| `createdAt` | `string` | No | ISO date string (`"YYYY-MM-DD"`). Used for descending sort order (`newest first`) and shown in the detail sidebar header. |
-
-### Example Entry
-
-```json
-{
-  "id": "cat-typing-fast",
-  "title": {
-    "zh": "凌晨两点疯狂敲代码",
-    "en": "2 AM Cat Typing Furiously"
-  },
-  "gif": "/memes/cat-typing-fast.gif",
-  "poster": "/memes/posters/cat-typing-fast.webp",
-  "width": 480,
-  "height": 360,
-  "tags": {
-    "zh": ["程序员", "猫猫", "加班", "键盘"],
-    "en": ["dev", "cat", "coding", "overtime"]
-  },
-  "keywords": ["typing", "keyboard", "jiaban", "maomao"],
-  "createdAt": "2026-12-26"
-}
-```
-
-### Adding a New Meme Checklist
-
-1. Place the GIF in `public/memes/<id>.gif` (or use an external `https://` URL).
-2. Run `pnpm run posters` to generate `public/memes/posters/<id>.webp` and read the exact `width` and `height` printed by the script.
-3. Add the entry to `src/data/memes.json` following the schema above.
-4. Run `pnpm run check` to verify Zod schema validation passes with zero errors.
+Before adding, importing or organizing memes, or editing `src/data/memes.json`, read and follow [the meme import guide](docs/meme-import.md).
 
 ## Architectural & UI Conventions
 

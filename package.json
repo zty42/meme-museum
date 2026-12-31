@@ -10,6 +10,7 @@
     "preview": "wrangler dev",
     "check": "astro check",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "preview-gif": "node scripts/preview-gif.mjs",
     "posters": "node scripts/generate-posters.mjs",
     "deploy": "pnpm run build && wrangler deploy"
   },
