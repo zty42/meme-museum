@@ -1,0 +1,176 @@
+---
+---
+
+<div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+<aside
+  class="detail-sidebar"
+  id="detail-sidebar"
+  aria-hidden="true"
+  aria-labelledby="sidebar-title"
+  role="dialog"
+>
+  <div class="sidebar-top">
+    <span class="sidebar-date" id="sidebar-date"></span>
+    <button type="button" class="sidebar-close" id="sidebar-close" aria-label="关闭详情">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+      </svg>
+    </button>
+  </div>
+
+  <div class="sidebar-content">
+    <div class="sidebar-media-wrap">
+      <img id="sidebar-img" src="" alt="" class="sidebar-img" />
+    </div>
+
+    <div class="sidebar-info">
+      <h2 class="sidebar-title" id="sidebar-title"></h2>
+      <p class="sidebar-meta" id="sidebar-meta"></p>
+      <div class="sidebar-tags" id="sidebar-tags"></div>
+    </div>
+  </div>
+</aside>
+
+<style>
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background-color: var(--color-scrim);
+  }
+
+  .sidebar-backdrop[hidden] {
+    display: none;
+  }
+
+  .detail-sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    width: min(32rem, 100vw);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    display: flex;
+    flex-direction: column;
+    padding: 1.75rem 2.25rem 2.25rem;
+    overflow-y: auto;
+    transform: translateX(100%);
+    transition: transform 360ms var(--ease-gallery);
+  }
+
+  .detail-sidebar[data-open="true"] {
+    transform: translateX(0);
+  }
+
+  .sidebar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.75rem;
+  }
+
+  .sidebar-date {
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    letter-spacing: 0.04em;
+    color: var(--color-muted);
+    font-variant-numeric: lining-nums;
+  }
+
+  .sidebar-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    cursor: pointer;
+    transition: opacity 200ms var(--ease-gallery);
+  }
+
+  .sidebar-close:hover {
+    opacity: 0.65;
+  }
+
+  .sidebar-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  .sidebar-media-wrap {
+    width: 100%;
+    background-color: var(--color-surface-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    min-height: 260px;
+  }
+
+  .sidebar-img {
+    max-width: 100%;
+    max-height: 360px;
+    object-fit: contain;
+  }
+
+  .sidebar-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  .sidebar-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.875rem;
+    font-weight: 400;
+    line-height: 1.25;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+
+  .sidebar-meta {
+    margin: 0;
+    font-family: var(--font-text);
+    font-size: 0.9375rem;
+    color: var(--color-muted);
+  }
+
+  .sidebar-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  :global(.sidebar-tag-btn) {
+    padding: 0.35rem 0.875rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-canvas);
+    color: var(--color-body);
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition: opacity 200ms var(--ease-gallery);
+  }
+
+  :global(.sidebar-tag-btn:hover) {
+    opacity: 0.65;
+  }
+
+  @media (max-width: 600px) {
+    .detail-sidebar {
+      padding: 1.25rem 1.5rem 2rem;
+    }
+  }
+</style>

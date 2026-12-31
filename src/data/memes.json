@@ -1,0 +1,19 @@
+[
+  {
+    "id": "bunny-radish-boom",
+    "title": {
+      "zh": "跨年兔子：萝卜蘑菇云",
+      "en": "New Year Bunny: Radish Mushroom Cloud"
+    },
+    "gif": "/memes/bunny-radish-boom.gif",
+    "poster": "/memes/posters/bunny-radish-boom.webp",
+    "width": 250,
+    "height": 250,
+    "tags": {
+      "zh": ["兔子", "萝卜", "爆炸", "跨年", "搞笑"],
+      "en": ["bunny", "radish", "explosion", "new-year", "funny"]
+    },
+    "keywords": ["rabbit", "mushroom cloud", "boom", "kuanian", "tuzi", "luobo", "moguyun"],
+    "createdAt": "2026-12-31"
+  }
+]

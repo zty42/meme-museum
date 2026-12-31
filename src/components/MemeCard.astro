@@ -1,0 +1,117 @@
+---
+import type { MemeItem } from '../lib/memes';
+
+interface Props {
+  meme: MemeItem;
+}
+
+const { meme } = Astro.props;
+const initialSrc = meme.poster ?? meme.gif;
+const hasPoster = Boolean(meme.poster);
+const searchText = [
+  meme.title.zh,
+  meme.title.en,
+  ...meme.tags.zh,
+  ...meme.tags.en,
+  ...meme.keywords,
+]
+  .join(' ')
+  .toLowerCase();
+
+// Proportional museum-salon sizing: fit uncropped aspect ratio within a 256px max bounding box
+const MAX_DIM = 256;
+const scale = Math.min(MAX_DIM / meme.width, MAX_DIM / meme.height);
+const displayWidth = Math.round(meme.width * scale);
+const displayHeight = Math.round(meme.height * scale);
+---
+
+<article
+  class="salon-cell"
+  data-meme-card
+  data-id={meme.id}
+  data-title-zh={meme.title.zh}
+  data-title-en={meme.title.en}
+  data-tags-zh={meme.tags.zh.join(',')}
+  data-tags-en={meme.tags.en.join(',')}
+  data-search={searchText}
+  data-gif={meme.gif}
+  data-poster={meme.poster ?? ''}
+  data-has-poster={hasPoster ? 'true' : 'false'}
+  data-width={meme.width}
+  data-height={meme.height}
+  data-created={meme.createdAt ?? ''}
+>
+  <button
+    type="button"
+    class="cell-button"
+    aria-label={meme.title.zh}
+  >
+    <span
+      class="artwork-frame"
+      style={`width: min(${displayWidth}px, 100%); aspect-ratio: ${meme.width} / ${meme.height};`}
+    >
+      <img
+        src={initialSrc}
+        alt={meme.title.zh}
+        width={displayWidth}
+        height={displayHeight}
+        loading="lazy"
+        decoding="async"
+        class="artwork-img"
+      />
+    </span>
+  </button>
+</article>
+
+<style>
+  .salon-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 280px;
+    min-width: 0;
+  }
+
+  .salon-cell[hidden] {
+    display: none;
+  }
+
+  .cell-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    border-radius: 0;
+    transform-origin: center center;
+    transition: transform 400ms var(--ease-gallery);
+  }
+
+  @media (hover: hover) {
+    .cell-button:hover {
+      transform: scale(var(--hover-scale));
+    }
+  }
+
+  .artwork-frame {
+    display: block;
+    background-color: var(--color-surface-subtle);
+    overflow: hidden;
+  }
+
+  .artwork-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 0;
+  }
+
+  @media (max-width: 640px) {
+    .salon-cell {
+      min-height: 200px;
+    }
+  }
+</style>

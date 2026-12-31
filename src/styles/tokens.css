@@ -1,0 +1,29 @@
+:root {
+  /* Blick-inspired Achromatic Museum-Wall Palette */
+  --color-canvas: #f0f0f0;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #eeeeee;
+  --color-ink: #101010;
+  --color-ink-strong: #000000;
+  --color-body: #3d3b3b;
+  --color-muted: rgba(16, 16, 16, 0.58);
+  --color-dim: rgba(16, 16, 16, 0.38);
+  --color-dot: #d9d9d9;
+  --color-tick: rgba(16, 16, 16, 0.22);
+  --color-tick-active: #101010;
+  --color-scrim: rgba(16, 16, 16, 0.14);
+
+  /* Typography */
+  --font-display: "Instrument Serif", "Cormorant Garamond", "Songti SC", "Noto Serif SC",
+    "Times New Roman", Georgia, serif;
+  --font-text: "Newsreader", "Songti SC", "Noto Serif SC", Georgia, serif;
+  --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Segoe UI", sans-serif;
+
+  /* Motion & Geometry */
+  --ease-gallery: cubic-bezier(0.45, 0, 0.15, 1);
+  --hover-scale: 1.035;
+  --radius-pill: 999px;
+  --radius-panel: 28px;
+  --focus-ring: 0 0 0 2px var(--color-surface), 0 0 0 3.5px var(--color-ink);
+}

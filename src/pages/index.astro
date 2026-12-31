@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FloatingNav from '../components/FloatingNav.astro';
+import MemeGrid from '../components/MemeGrid.astro';
+import DetailSidebar from '../components/DetailSidebar.astro';
+import { getAllMemes } from '../lib/memes';
+
+const memes = await getAllMemes();
+---
+
+<BaseLayout>
+  <FloatingNav />
+  <MemeGrid memes={memes} />
+  <DetailSidebar />
+</BaseLayout>
