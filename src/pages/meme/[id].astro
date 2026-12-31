@@ -37,11 +37,13 @@ const locales = ['zh', 'en'] as const;
       <article>
         <h1>{locales.map(lang => <span lang={lang}>{meme.title[lang]}</span>)}</h1>
         <p>GIF · {meme.width} × {meme.height} px {meme.createdAt && ` · ${meme.createdAt}`}</p>
-        {locales.map(lang => (
-          <div class="tags" lang={lang}>
-            {meme.tags[lang].map(tag => <a href={`/?q=${encodeURIComponent(tag)}&lang=${lang}`}>#{tag}</a>)}
-          </div>
-        ))}
+        <div class="tag-slot">
+          {locales.map(lang => (
+            <div class="tags" lang={lang}>
+              {meme.tags[lang].map(tag => <a href={`/?q=${encodeURIComponent(tag)}&lang=${lang}`}>#{tag}</a>)}
+            </div>
+          ))}
+        </div>
         <div class="actions">
           <a download={`${meme.id}.gif`} href={meme.gif}>
             ↓ <span lang="zh">下载 GIF</span><span lang="en">Download GIF</span>
@@ -130,13 +132,19 @@ const locales = ['zh', 'en'] as const;
 
 <style>
   :global(html[lang="en"]) [lang="zh"], :global(html[lang="zh-CN"]) [lang="en"] { display: none; }
+  /* Reserve the taller translation even when titles or tags wrap. */
+  h1, .tag-slot { display: grid; grid-template-columns: minmax(0, 1fr); }
+  h1 > span, .tags { grid-area: 1 / 1; }
+  :global(html[lang="en"]) h1 [lang="zh"], :global(html[lang="zh-CN"]) h1 [lang="en"] { display: block; visibility: hidden; }
+  :global(html[lang="en"]) .tag-slot [lang="zh"], :global(html[lang="zh-CN"]) .tag-slot [lang="en"] { display: flex; visibility: hidden; }
   a { text-decoration: none; }
   button { background: none; border: none; cursor: pointer; padding: 0; }
-  header, main { width: min(1160px, 92%); margin: auto; font: 14px var(--font-ui); }
+  header, main { width: min(1160px, 92%); margin: auto; font: 14px/1.4 var(--font-ui); }
   header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 24px 0; }
   header > * { justify-self: start; padding: 12px; }
   .header-controls { justify-self: end; display: inline-flex; align-items: center; gap: 10px; padding: 0; }
-  #language { padding: 10px; border-radius: var(--radius-pill); }
+  #back { min-width: 80px; }
+  #language { width: 48px; padding: 10px 0; border-radius: var(--radius-pill); }
   .brand { font: 28px var(--font-display); background: var(--color-surface); padding: 8px 24px; border-radius: var(--radius-pill); }
   section { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: center;
     gap: 8%; padding: 64px 10%; min-height: 62vh; }
@@ -148,7 +156,9 @@ const locales = ['zh', 'en'] as const;
   .tags, .actions { display: flex; flex-wrap: wrap; gap: 12px; }
   .tags { color: var(--color-body); }
   .tags a:hover { text-decoration: underline; }
-  .actions { margin-top: 32px; }
+  .actions { margin-top: 32px; text-align: center; }
+  .actions a { min-width: 11em; }
+  #copy { min-width: 8em; }
   .actions > *, .prev, .next { background: var(--color-surface); padding: 15px 22px; border-radius: var(--radius-pill); }
   .actions a { background: var(--color-ink); color: var(--color-surface); }
   .prev, .next { position: absolute; top: 50%; transform: translateY(-50%); font: 32px/44px var(--font-text); padding: 0; width: 44px; text-align: center; }
