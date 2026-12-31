@@ -1,0 +1,123 @@
+---
+---
+
+<button
+  type="button"
+  class="theme-toggle"
+  data-theme-toggle
+  title="跟随系统 / System"
+  aria-label="主题：跟随系统 / System"
+>
+  <!-- System: Kubai Duotone Appearance -->
+  <svg
+    class="theme-icon icon-system"
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 16 16"
+    width="16"
+    height="16"
+    fill="none"
+    aria-hidden="true"
+  >
+    <path class="duotone-base" d="M1 8A7 7 0 1 1 15 8A7 7 0 1 1 1 8Z" />
+    <path class="duotone-accent" d="M8 1A7 7 0 1 1 8 15Z" />
+  </svg>
+
+  <!-- Light: Kubai Duotone Sun -->
+  <svg
+    class="theme-icon icon-light"
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 16 16"
+    width="16"
+    height="16"
+    fill="none"
+    aria-hidden="true"
+  >
+    <path class="duotone-base" d="M3.75 8A4.25 4.25 0 1 1 12.25 8A4.25 4.25 0 1 1 3.75 8Z" />
+    <path
+      class="duotone-accent"
+      d="M13.25 8A0.875 0.875 0 1 1 15 8A0.875 0.875 0 1 1 13.25 8ZM7.125 14.125A0.875 0.875 0 1 1 8.875 14.125A0.875 0.875 0 1 1 7.125 14.125ZM1 8A0.875 0.875 0 1 1 2.75 8A0.875 0.875 0 1 1 1 8ZM7.125 1.875A0.875 0.875 0 1 1 8.875 1.875A0.875 0.875 0 1 1 7.125 1.875Z"
+    />
+    <path
+      class="duotone-accent"
+      d="M11.456 12.331A0.875 0.875 0 1 1 13.206 12.331A0.875 0.875 0 1 1 11.456 12.331ZM2.794 12.331A0.875 0.875 0 1 1 4.544 12.331A0.875 0.875 0 1 1 2.794 12.331ZM2.794 3.669A0.875 0.875 0 1 1 4.544 3.669A0.875 0.875 0 1 1 2.794 3.669ZM11.456 3.669A0.875 0.875 0 1 1 13.206 3.669A0.875 0.875 0 1 1 11.456 3.669Z"
+    />
+  </svg>
+
+  <!-- Dark: Kubai Duotone Moon -->
+  <svg
+    class="theme-icon icon-dark"
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 16 16"
+    width="16"
+    height="16"
+    fill="none"
+    aria-hidden="true"
+  >
+    <path
+      class="duotone-base"
+      d="M6.921 1.084A7 7 0 1 0 14.916 9.079A0.5 0.5 0 0 0 14.07 8.648A4.75 4.75 0 0 1 7.352 1.93A0.5 0.5 0 0 0 6.921 1.084Z"
+    />
+    <path
+      class="duotone-stroke"
+      d="M3.75 9.5A4.5 4.5 0 0 0 6.5 12.25"
+      fill="none"
+      stroke-width="1.25"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </svg>
+</button>
+
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    opacity: 0.84;
+    transition: opacity 200ms var(--ease-gallery);
+  }
+
+  .theme-toggle:hover {
+    opacity: 1;
+  }
+
+  .theme-icon {
+    display: none;
+  }
+
+  :global(html[data-theme-mode="system"]) .icon-system,
+  :global(html:not([data-theme-mode])) .icon-system {
+    display: block;
+  }
+
+  :global(html[data-theme-mode="light"]) .icon-light {
+    display: block;
+  }
+
+  :global(html[data-theme-mode="dark"]) .icon-dark {
+    display: block;
+  }
+
+  .duotone-base {
+    fill: var(--color-theme-icon-base);
+    transition: fill 200ms var(--ease-gallery);
+  }
+
+  .duotone-accent {
+    fill: var(--color-theme-icon);
+    transition: fill 200ms var(--ease-gallery);
+  }
+
+  .duotone-stroke {
+    stroke: var(--color-theme-icon);
+    transition: stroke 200ms var(--ease-gallery);
+  }
+</style>

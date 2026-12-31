@@ -17,9 +17,9 @@ const { memes } = Astro.props;
   </div>
 
   <div class="empty-state" id="empty-state" hidden>
-    <p class="empty-title" id="empty-title">没有找到匹配的 GIF</p>
+    <p class="empty-title" id="empty-title">No matching GIFs</p>
     <button type="button" id="reset-filters-empty" class="empty-reset-pill">
-      显示全部
+      Show all
     </button>
   </div>
 </main>
@@ -103,7 +103,7 @@ const { memes } = Astro.props;
   const I18N = {
     zh: {
       htmlLang: 'zh-CN',
-      pageTitle: 'Funny Meme',
+      pageTitle: 'Meme Museum',
       searchPlaceholder: '搜索标签、标题或梗词（/）',
       searchLabel: '搜索标签、标题或梗词',
       clearLabel: '清空搜索',
@@ -112,7 +112,7 @@ const { memes } = Astro.props;
     },
     en: {
       htmlLang: 'en',
-      pageTitle: 'Funny Meme',
+      pageTitle: 'Meme Museum',
       searchPlaceholder: 'Search tags, titles, or keywords (/)',
       searchLabel: 'Search tags, titles, or keywords',
       clearLabel: 'Clear search',
@@ -134,7 +134,7 @@ const { memes } = Astro.props;
   import { enablePlayback } from '../lib/playback';
   const stopPlayback = enablePlayback(cards);
   let queryText = '';
-  let currentLang: Locale = 'zh';
+  let currentLang: Locale = 'en';
 
   function getCardTitle(card: HTMLElement, lang: Locale): string {
     return (lang === 'en' ? card.dataset.titleEn : card.dataset.titleZh) ?? '';
@@ -157,7 +157,7 @@ const { memes } = Astro.props;
       const title = getCardTitle(card, lang);
       const btn = card.querySelector<HTMLAnchorElement>('.cell-button');
       const img = card.querySelector<HTMLImageElement>('.artwork-img');
-      if (btn) btn.search = lang === 'en' ? '?lang=en' : '';
+      if (btn) btn.search = lang === 'zh' ? '?lang=zh' : '';
       if (btn) btn.setAttribute('aria-label', title);
       if (img) img.alt = title;
     }
@@ -185,7 +185,7 @@ const { memes } = Astro.props;
   function syncUrl() {
     const params = new URLSearchParams();
     if (queryText.trim()) params.set('q', queryText.trim());
-    if (currentLang !== 'zh') params.set('lang', currentLang);
+    if (currentLang !== 'en') params.set('lang', currentLang);
     const query = params.toString();
     const nextUrl = query ? `${window.location.pathname}?${query}` : window.location.pathname;
     window.history.replaceState(null, '', nextUrl);
@@ -259,7 +259,7 @@ const { memes } = Astro.props;
   } catch {
     storedLang = null;
   }
-  const initialLang: Locale = urlLang === 'en' || (!urlLang && storedLang === 'en') ? 'en' : 'zh';
+  const initialLang: Locale = urlLang === 'zh' || (!urlLang && storedLang === 'zh') ? 'zh' : 'en';
   applyLocale(initialLang, false);
 
   queryText = initialParams.get('q') ?? initialParams.get('tag') ?? '';

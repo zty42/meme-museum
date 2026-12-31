@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import MemeCard from '../../components/MemeCard.astro';
+import ThemeToggle from '../../components/ThemeToggle.astro';
 import { getAllMemes, type MemeItem } from '../../lib/memes';
 
 export async function getStaticPaths() {
@@ -18,16 +19,19 @@ const related = memes.filter(item => item.id !== meme.id)
   .sort((a, b) => b.score - a.score).slice(0, 8);
 const locales = ['zh', 'en'] as const;
 ---
-<BaseLayout title={`${meme.title.zh} · Funny Meme`} description={meme.title.en}>
+<BaseLayout title={`${meme.title.en} · Meme Museum`} description={meme.title.en}>
   <header>
     <a id="back" href="/">← <span lang="zh">返回</span><span lang="en">Back</span></a>
-    <a class="brand" href="/">Funny Meme</a>
-    <button id="language"><span lang="zh">EN</span><span lang="en">中文</span></button>
+    <a class="brand" href="/">Meme Museum</a>
+    <div class="header-controls">
+      <button id="language"><span lang="zh">EN</span><span lang="en">中文</span></button>
+      <ThemeToggle />
+    </div>
   </header>
   <main>
     <section>
       <figure>
-        <img src={meme.gif} alt={meme.title.zh} width={meme.width} height={meme.height}
+        <img src={meme.gif} alt={meme.title.en} width={meme.width} height={meme.height}
           style={`view-transition-name: gif-${meme.id}`} />
       </figure>
       <article>
@@ -67,16 +71,16 @@ const locales = ['zh', 'en'] as const;
   const url = new URL(location.href);
   let lang = url.searchParams.get('lang');
   try { lang ??= localStorage.getItem('meme-lang'); } catch {}
-  let english = lang === 'en';
+  let english = lang !== 'zh';
   function render() {
     const locale = english ? 'en' : 'zh';
     document.documentElement.lang = english ? 'en' : 'zh-CN';
     const title = document.querySelector(`h1 [lang="${locale}"]`)!.textContent!;
-    document.title = title + ' · Funny Meme';
+    document.title = title + ' · Meme Museum';
     document.querySelector('figure img')!.setAttribute('alt', title);
     copy.textContent = english ? 'Copy link' : '复制链接';
     for (const link of document.querySelectorAll<HTMLAnchorElement>('a:not([download]):not(.tags a)')) {
-      link.search = english ? '?lang=en' : '';
+      link.search = english ? '' : '?lang=zh';
     }
     document.querySelector('.prev')?.setAttribute('aria-label', english ? 'Previous' : '上一张');
     document.querySelector('.next')?.setAttribute('aria-label', english ? 'Next' : '下一张');
@@ -129,7 +133,8 @@ const locales = ['zh', 'en'] as const;
   header, main { width: min(1160px, 92%); margin: auto; font: 14px var(--font-ui); }
   header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 24px 0; }
   header > * { justify-self: start; padding: 12px; }
-  #language { justify-self: end; }
+  .header-controls { justify-self: end; display: inline-flex; align-items: center; gap: 10px; padding: 0; }
+  #language { padding: 10px; border-radius: var(--radius-pill); }
   .brand { font: 28px var(--font-display); background: var(--color-surface); padding: 8px 24px; border-radius: var(--radius-pill); }
   section { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: center;
     gap: 8%; padding: 64px 10%; min-height: 62vh; }

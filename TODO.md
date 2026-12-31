@@ -5,7 +5,8 @@
 - [x] 基于 Astro 5 搭建纯静态画廊站点，配置 Cloudflare Workers Static Assets 部署
 - [x] 使用 Astro Content Collections + Zod Schema 管理 `src/data/memes.json`（零数据库，兼容本地路径与外部 URL）
 - [x] 静态 WebP 首帧封面增量生成脚本（`pnpm run posters`）+ 悬停按需播放 GIF + `loading="lazy"`
-- [x] 美术馆展墙风格 UI（悬浮顶部胶囊、`Funny / Cute / Wild / Silly / Chaos` 垂直滚动标题、无框沙龙网格）
+- [x] 美术馆展墙风格 UI（悬浮顶部胶囊、`Meme Museum` 标题、无框沙龙网格）
+- [x] 三态深浅色主题切换（跟随系统 / 亮色 / 暗色，Kubai duotone 图标）
 - [x] 独立 GIF 详情页（`/meme/[id]`）与相关推荐
 - [x] 中英双语切换（`中 / EN`）与跨语言模糊搜索（标题 / 标签 / 关键词）
 - [x] 极简黑白 SVG Favicon 与 `public/_headers` 静态资源缓存策略

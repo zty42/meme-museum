@@ -1,21 +1,11 @@
 ---
-const rollingWords = ['Funny', 'Cute', 'Wild', 'Silly', 'Chaos'];
+import ThemeToggle from './ThemeToggle.astro';
 ---
 
-<header class="floating-top" aria-label="顶部导航与搜索">
+<header class="floating-top" aria-label="Navigation and search">
   <div class="top-pill">
-    <a href="/" class="nav-brand" id="nav-brand-reset" aria-label="Funny Meme">
-      <span class="brand-text">
-        <span class="brand-roller" aria-hidden="true">
-          <span class="roller-track">
-            {rollingWords.map((word) => (
-              <span class="roller-word">{word}</span>
-            ))}
-            <span class="roller-word">{rollingWords[0]}</span>
-          </span>
-        </span>
-        <span class="brand-static">Meme</span>
-      </span>
+    <a href="/" class="nav-brand" id="nav-brand-reset" aria-label="Meme Museum">
+      <span class="brand-text">Meme Museum</span>
     </a>
 
     <span class="pill-divider" aria-hidden="true"></span>
@@ -25,16 +15,16 @@ const rollingWords = ['Funny', 'Cute', 'Wild', 'Silly', 'Chaos'];
         <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.6" />
         <path d="M20 20L16.2 16.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
       </svg>
-      <label for="search-input" class="sr-only" id="search-label">搜索标题、标签或梗词</label>
+      <label for="search-input" class="sr-only" id="search-label">Search tags, titles, or keywords</label>
       <input
         id="search-input"
         type="search"
         class="search-input"
-        placeholder="搜索标签、标题或梗词（/）"
+        placeholder="Search tags, titles, or keywords (/)"
         autocomplete="off"
         spellcheck="false"
       />
-      <button type="button" id="search-clear" class="search-clear" aria-label="清空搜索" hidden>
+      <button type="button" id="search-clear" class="search-clear" aria-label="Clear search" hidden>
         <svg width="13" height="13" viewBox="0 0 12 12" fill="none" aria-hidden="true">
           <path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
         </svg>
@@ -47,13 +37,17 @@ const rollingWords = ['Funny', 'Cute', 'Wild', 'Silly', 'Chaos'];
       type="button"
       id="lang-toggle"
       class="lang-toggle"
-      data-lang="zh"
-      aria-label="切换语言 / Switch language"
+      data-lang="en"
+      aria-label="Switch language / 切换语言"
     >
-      <span class="lang-opt" data-lang-opt="zh">中</span>
-      <span class="lang-sep" aria-hidden="true">/</span>
       <span class="lang-opt" data-lang-opt="en">EN</span>
+      <span class="lang-sep" aria-hidden="true">/</span>
+      <span class="lang-opt" data-lang-opt="zh">中</span>
     </button>
+
+    <div class="theme-toggle-slot">
+      <ThemeToggle />
+    </div>
   </div>
 </header>
 
@@ -64,21 +58,21 @@ const rollingWords = ['Funny', 'Cute', 'Wild', 'Silly', 'Chaos'];
     left: 50%;
     transform: translateX(-50%);
     z-index: 30;
-    width: min(38rem, calc(100vw - 2rem));
+    width: min(40rem, calc(100vw - 2rem));
   }
 
   .top-pill {
     display: flex;
     align-items: center;
     height: 3.5rem;
-    padding: 0 1.25rem 0 1.5rem;
+    padding: 0 1rem 0 1.5rem;
     border-radius: var(--radius-pill);
     background-color: var(--color-surface);
-    transition: box-shadow 180ms var(--ease-gallery);
+    transition: box-shadow 180ms var(--ease-gallery), background-color 180ms var(--ease-gallery);
   }
 
   .top-pill:has(.search-input:focus-visible) {
-    box-shadow: 0 0 0 1px rgba(16, 16, 16, 0.16);
+    box-shadow: 0 0 0 1px var(--color-focus-hairline);
   }
 
   .top-pill:has(.search-input:focus-visible) .search-icon {
@@ -100,70 +94,12 @@ const rollingWords = ['Funny', 'Cute', 'Wild', 'Silly', 'Chaos'];
   }
 
   .brand-text {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.24em;
     font-family: var(--font-display);
     font-size: 1.625rem;
     font-weight: 400;
-    line-height: 1.2;
+    line-height: 1;
     letter-spacing: 0.02em;
-  }
-
-  .brand-roller {
-    display: inline-block;
-    height: 1.2em;
-    min-width: 2.65em;
-    overflow: hidden;
-    vertical-align: bottom;
-    mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
-    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
-  }
-
-  .roller-track {
-    display: flex;
-    flex-direction: column;
-    will-change: transform;
-    animation: brand-roll 15s cubic-bezier(0.45, 0, 0.15, 1) infinite;
-  }
-
-  .nav-brand:hover .roller-track {
-    animation-play-state: paused;
-  }
-
-  .roller-word {
-    display: block;
-    height: 1.2em;
-    line-height: 1.2em;
-    text-align: right;
     white-space: nowrap;
-  }
-
-  @keyframes brand-roll {
-    0%, 16% {
-      transform: translateY(0);
-    }
-    20%, 36% {
-      transform: translateY(-1.2em);
-    }
-    40%, 56% {
-      transform: translateY(-2.4em);
-    }
-    60%, 76% {
-      transform: translateY(-3.6em);
-    }
-    80%, 96% {
-      transform: translateY(-4.8em);
-    }
-    100% {
-      transform: translateY(-6em);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .roller-track {
-      animation: none;
-    }
   }
 
   .pill-divider {
@@ -286,5 +222,12 @@ const rollingWords = ['Funny', 'Cute', 'Wild', 'Silly', 'Chaos'];
   .lang-toggle[data-lang="zh"]:hover [data-lang-opt="zh"],
   .lang-toggle[data-lang="en"]:hover [data-lang-opt="en"] {
     opacity: 1;
+  }
+
+  .theme-toggle-slot {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 0.45rem;
+    flex-shrink: 0;
   }
 </style>

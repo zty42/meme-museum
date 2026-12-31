@@ -7,19 +7,40 @@ interface Props {
 }
 
 const {
-  title = 'Funny Meme',
-  description = '纯静态 Meme GIF 画廊，支持中英双语、跨语言搜索与悬停播放。',
+  title = 'Meme Museum',
+  description = 'A minimalist static Meme GIF museum with bilingual search, hover playback, and dark mode.',
 } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f0f0f0" />
+    <meta name="theme-color" content="#f0f0f0" id="theme-color-meta" />
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>
+      (() => {
+        let mode = 'system';
+        try {
+          const stored = localStorage.getItem('meme-theme');
+          if (stored === 'system' || stored === 'light' || stored === 'dark') {
+            mode = stored;
+          }
+        } catch {}
+        const resolved =
+          mode === 'system'
+            ? window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light'
+            : mode;
+        document.documentElement.dataset.themeMode = mode;
+        document.documentElement.dataset.theme = resolved;
+        const meta = document.getElementById('theme-color-meta');
+        if (meta) meta.setAttribute('content', resolved === 'dark' ? '#111111' : '#f0f0f0');
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -30,5 +51,53 @@ const {
   </head>
   <body>
     <slot />
+    <script>
+      type ThemeMode = 'system' | 'light' | 'dark';
+      const CYCLE: ThemeMode[] = ['system', 'light', 'dark'];
+      const LABELS: Record<ThemeMode, string> = {
+        system: '跟随系统 / System',
+        light: '亮色模式 / Light',
+        dark: '暗色模式 / Dark',
+      };
+      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function applyThemeMode(mode: ThemeMode, persist = false) {
+        const resolved = mode === 'system' ? (mediaQuery.matches ? 'dark' : 'light') : mode;
+        document.documentElement.dataset.themeMode = mode;
+        document.documentElement.dataset.theme = resolved;
+        const meta = document.getElementById('theme-color-meta');
+        meta?.setAttribute('content', resolved === 'dark' ? '#111111' : '#f0f0f0');
+        document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+          btn.setAttribute('title', LABELS[mode]);
+          btn.setAttribute('aria-label', `主题：${LABELS[mode]}`);
+        });
+        if (persist) {
+          try {
+            localStorage.setItem('meme-theme', mode);
+          } catch {}
+        }
+      }
+
+      const rawMode = document.documentElement.dataset.themeMode;
+      const initialMode: ThemeMode =
+        rawMode === 'light' || rawMode === 'dark' || rawMode === 'system' ? rawMode : 'system';
+      applyThemeMode(initialMode, false);
+
+      document.addEventListener('click', (event) => {
+        const target = event.target as HTMLElement | null;
+        const btn = target?.closest<HTMLButtonElement>('[data-theme-toggle]');
+        if (!btn) return;
+        const current = document.documentElement.dataset.themeMode as ThemeMode | undefined;
+        const idx = CYCLE.indexOf(current ?? 'system');
+        const nextMode = CYCLE[(idx + 1) % CYCLE.length];
+        applyThemeMode(nextMode, true);
+      });
+
+      mediaQuery.addEventListener('change', () => {
+        if (document.documentElement.dataset.themeMode === 'system') {
+          applyThemeMode('system', false);
+        }
+      });
+    </script>
   </body>
 </html>

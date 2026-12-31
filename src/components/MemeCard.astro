@@ -39,7 +39,7 @@ const displayHeight = Math.round(meme.height * scale);
   <a
     href={`/meme/${meme.id}/`}
     class="cell-button"
-    aria-label={meme.title.zh}
+    aria-label={meme.title.en}
   >
     <span
       class="artwork-frame"
@@ -48,7 +48,7 @@ const displayHeight = Math.round(meme.height * scale);
       <img
         src={initialSrc}
         style={`view-transition-name: gif-${meme.id}`}
-        alt={meme.title.zh}
+        alt={meme.title.en}
         width={displayWidth}
         height={displayHeight}
         loading="lazy"
