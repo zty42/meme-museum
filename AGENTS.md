@@ -32,7 +32,8 @@ pnpm run preview    # Preview ./dist locally with Wrangler
 | --- | --- | --- | --- |
 | `id` | `string` | Yes | Unique slug identifier (non-empty, kebab-case recommended, e.g. `"friday-deploy"`). Used as the collection entry ID and DOM `data-id`. |
 | `title` | `{ zh: string; en: string }` | Yes | Bilingual display title. Both `zh` and `en` must be non-empty strings. |
-| `gif` | `string` | Yes | Path or URL to the animated GIF. Must start with `/` (e.g. `"/memes/foo.gif"`) or `http://` / `https://`. |
+| `gif` | `string` | One of `gif`/`video` | Path or URL to the animated GIF. Must start with `/` (e.g. `"/memes/foo.gif"`) or `http://` / `https://`. |
+| `video` | `string` | One of `gif`/`video` | Path or URL to an MP4 (e.g. an external `https://video.twimg.com/...mp4` direct link). Rendered as `<video preload="metadata" muted loop playsinline>`, hover to play on cards, autoplay on detail pages. Exactly one of `gif` or `video` is required (schema-enforced). |
 | `poster` | `string` | No | Path or URL to the static preview image (typically `"/memes/posters/<id>.webp"`). Must start with `/` or `http(s)://`. If omitted, the card gracefully loads `gif` directly. |
 | `width` | `number` | Yes | Natural pixel width of the GIF (positive integer). Used for aspect-ratio reservation and museum-salon proportional sizing. |
 | `height` | `number` | Yes | Natural pixel height of the GIF (positive integer). |

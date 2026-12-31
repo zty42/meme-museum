@@ -32,7 +32,8 @@ const displayHeight = Math.round(meme.height * scale);
   data-title-zh={meme.title.zh}
   data-title-en={meme.title.en}
   data-search={searchText}
-  data-gif={meme.gif}
+  data-gif={meme.gif ?? ''}
+  data-video={meme.video ?? ''}
   data-poster={meme.poster ?? ''}
   data-has-poster={hasPoster ? 'true' : 'false'}
 >
@@ -45,16 +46,31 @@ const displayHeight = Math.round(meme.height * scale);
       class="artwork-frame"
       style={`width: min(${displayWidth}px, 100%); aspect-ratio: ${meme.width} / ${meme.height};`}
     >
-      <img
-        src={initialSrc}
-        style={`view-transition-name: gif-${meme.id}`}
-        alt={meme.title.en}
-        width={displayWidth}
-        height={displayHeight}
-        loading="lazy"
-        decoding="async"
-        class="artwork-img"
-      />
+      {meme.video ? (
+        <video
+          src={meme.video}
+          poster={meme.poster}
+          style={`view-transition-name: gif-${meme.id}`}
+          width={displayWidth}
+          height={displayHeight}
+          preload="metadata"
+          muted
+          loop
+          playsinline
+          class="artwork-img"
+        />
+      ) : (
+        <img
+          src={initialSrc}
+          style={`view-transition-name: gif-${meme.id}`}
+          alt={meme.title.en}
+          width={displayWidth}
+          height={displayHeight}
+          loading="lazy"
+          decoding="async"
+          class="artwork-img"
+        />
+      )}
     </span>
   </a>
 </article>

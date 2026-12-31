@@ -16,7 +16,8 @@ const memes = defineCollection({
       zh: z.string().min(1),
       en: z.string().min(1),
     }),
-    gif: assetUrl,
+    gif: assetUrl.optional(),
+    video: assetUrl.optional(),
     poster: assetUrl.optional(),
     width: z.number().int().positive(),
     height: z.number().int().positive(),
@@ -27,6 +28,8 @@ const memes = defineCollection({
     keywords: z.array(z.string()).default([]),
     source: z.string().optional(),
     createdAt: z.string().date().optional(),
+  }).refine((meme) => Boolean(meme.gif) !== Boolean(meme.video), {
+    message: 'Exactly one of gif or video is required',
   }),
 });
 

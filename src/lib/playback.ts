@@ -25,6 +25,12 @@ export function enablePlayback(cards: HTMLElement[]) {
   const preloadedGifs = new Set<string>();
   // --- Hover GIF playback ---
   function startPlayback(card: HTMLElement) {
+    const video = card.querySelector<HTMLVideoElement>('video');
+    if (video) {
+      card.dataset.playing = 'true';
+      void video.play().catch(() => delete card.dataset.playing);
+      return;
+    }
     if (card.dataset.hasPoster !== 'true') return;
     const gifUrl = card.dataset.gif;
     const img = card.querySelector<HTMLImageElement>('.artwork-img');
@@ -47,6 +53,12 @@ export function enablePlayback(cards: HTMLElement[]) {
   }
 
   function stopPlayback(card: HTMLElement) {
+    const video = card.querySelector<HTMLVideoElement>('video');
+    if (video) {
+      video.pause();
+      delete card.dataset.playing;
+      return;
+    }
     if (card.dataset.hasPoster !== 'true') return;
     const posterUrl = card.dataset.poster;
     const img = card.querySelector<HTMLImageElement>('.artwork-img');

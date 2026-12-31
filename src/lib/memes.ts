@@ -12,7 +12,7 @@ async function loadMemes(): Promise<MemeItem[]> {
   const memes = entries.map(({ data }) => ({ ...data }));
   if (import.meta.env.PROD) {
     for (const meme of memes) {
-      meme.gif = await versionAsset(meme.gif, meme);
+      if (meme.gif) meme.gif = await versionAsset(meme.gif, meme);
       if (meme.poster) meme.poster = await versionAsset(meme.poster);
     }
   }

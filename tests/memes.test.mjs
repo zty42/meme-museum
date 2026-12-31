@@ -28,7 +28,7 @@ test('validate local GIFs, keep remote URLs unchanged', async () => {
   const remote = 'https://example.org/meme.gif?token=abc';
   assert.equal(await versionAsset(remote), remote);
   await assert.rejects(versionAsset('/missing-file.gif'), /ENOENT/);
-  const item = memes.find(m => m.gif.startsWith('/'));
+  const item = memes.find(m => m.gif?.startsWith('/'));
   if (!item) return;
   const versioned = await versionAsset(item.gif, item);
   assert.match(versioned, /[?&]v=[a-f0-9]{16}/);
@@ -44,4 +44,11 @@ test('cached poster failure falls back to GIF and disables poster restoration', 
   assert.equal(img.src, '/a.gif');
   assert.equal(card.dataset.hasPoster, 'false');
   assert.equal(card.dataset.playing, undefined);
+});
+
+test('every meme has exactly one of gif or video', () => {
+  for (const meme of memes) {
+    assert.equal(Boolean(meme.gif) !== Boolean(meme.video), true, meme.id);
+    if (meme.video) assert.match(meme.video, /^https:\/\//, meme.id);
+  }
 });
