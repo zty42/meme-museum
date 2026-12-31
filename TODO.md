@@ -1,0 +1,24 @@
+# TODO
+
+## 已完成（v1 静态版）
+
+- [x] 基于 Astro 5 搭建纯静态画廊站点，配置 Cloudflare Workers Static Assets 部署
+- [x] 使用 Astro Content Collections + Zod Schema 管理 `src/data/memes.json`（零数据库，兼容本地路径与外部 URL）
+- [x] 静态 WebP 首帧封面增量生成脚本（`pnpm run posters`）+ 悬停按需播放 GIF + `loading="lazy"`
+- [x] 美术馆展墙风格 UI（悬浮顶部胶囊、`Funny / Cute / Wild / Silly / Chaos` 垂直滚动标题、无框沙龙网格）
+- [x] 独立 GIF 详情页（`/meme/[id]`）与相关推荐
+- [x] 中英双语切换（`中 / EN`）与跨语言模糊搜索（标题 / 标签 / 关键词）
+- [x] 极简黑白 SVG Favicon 与 `public/_headers` 静态资源缓存策略
+
+## 待办 / 计划中
+
+- [ ] 持续扩充正式 Meme GIF 图库内容（`public/memes/` + `src/data/memes.json`）
+- [ ] 当图库超过 50 张后：优化首屏前 4–8 张封面为 `loading="eager"`，并考虑 `content-visibility: auto` 或分页/无限滚动
+- [ ] 移动端与窄屏细节打磨（触控预览、顶部胶囊响应式宽度）
+- [ ] SEO 与社交分享优化（Open Graph / Twitter Card 预览图、Sitemap）
+
+## 远期想法（v2 动态演进）
+
+- [ ] 大体积 GIF 迁移至 Cloudflare R2 对象存储，减轻 Git 仓库体积
+- [ ] 按需引入 Cloudflare D1，支持在线投稿、点赞/收藏或后台管理
+- [ ] 在详情页按需开放一键复制链接 / 下载 GIF 功能

@@ -8,7 +8,7 @@ This file provides guidance for AI coding agents working on **Funny Meme** (`fun
 - **Deployment**: Cloudflare Workers Static Assets (`wrangler.jsonc` serving `./dist` with `not_found_handling: "404-page"`).
 - **Data Storage**: Zero database. All meme metadata lives in `src/data/memes.json` and is loaded at build time via Astro Content Collections (`file()` loader in `src/content.config.ts`). `memes.json` is never copied to `dist/`.
 - **Assets & Posters**: Animated GIFs live in `public/memes/*.gif` (or external HTTP/HTTPS URLs such as Cloudflare R2). Static first-frame WebP posters are generated into `public/memes/posters/*.webp` by `scripts/generate-posters.mjs` (incremental; gitignored; automatically executed as part of `pnpm run build`).
-- **UI**: Minimalist museum-wall aesthetic (`#f0f0f0` canvas, `#ffffff` borderless floating top pill & right detail sidebar, monochrome `#101010` ink). Bilingual (`zh` / `en`) with cross-language search.
+- **UI**: Minimalist museum-wall aesthetic (`#f0f0f0` canvas, `#ffffff` borderless floating top pill, dedicated detail pages at `src/pages/meme/[id].astro`, monochrome `#101010` ink). Bilingual (`zh` / `en`) with cross-language search.
 
 ## Key Commands
 
@@ -73,7 +73,15 @@ pnpm run preview    # Preview ./dist locally with Wrangler
 ## Architectural & UI Conventions
 
 - **No categories**: Only flat bilingual `tags` (`tags.zh` / `tags.en`) are used. Do not reintroduce a separate category taxonomy unless requested.
-- **No action buttons in sidebar**: Copy/download buttons were intentionally omitted from `DetailSidebar.astro` unless explicitly requested later.
+- **No copy/download action buttons**: Copy/download buttons were intentionally omitted from the detail view unless explicitly requested later.
 - **Design tokens**: Define all colors, fonts, radii, and easing curves in `src/styles/tokens.css`. Avoid hardcoded hex colors outside `tokens.css`.
 - **Cross-language search**: `MemeCard.astro` pre-computes `data-search` from `title.zh`, `title.en`, `tags.zh`, `tags.en`, and `keywords` so users can search in either language regardless of active UI locale.
 - **Validation**: Always run `pnpm run check` and `pnpm run build` after editing components, styles, or `memes.json`.
+- **Task tracking**: Keep `TODO.md` up to date when completing planned items or adding new backlog tasks.
+
+## Git Commit Conventions
+
+- **Co-author attribution**: Multiple AI agents may collaborate on this repository. Whenever an AI agent creates a git commit, it should append a `Co-authored-by` trailer using **its own agent name and email** (do not hardcode another agent's identity), separated by a blank line at the end of the commit message. For example:
+  - `Co-authored-by: Antigravity <antigravity@google.com>`
+  - `Co-authored-by: Codex <codex@openai.com>`
+  - `Co-authored-by: Claude <noreply@anthropic.com>`
