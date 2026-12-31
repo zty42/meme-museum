@@ -1,3 +1,25 @@
+export function guardImage(img: HTMLImageElement, fallback?: string, card?: HTMLElement) {
+  function recover() {
+    // A cached failure can happen before the module attaches its listener.
+    if (!img.complete || img.naturalWidth) return;
+    if (card) {
+      card.dataset.hasPoster = 'false';
+      delete card.dataset.playing;
+    }
+    if (fallback && img.getAttribute('src') !== fallback) {
+      img.src = fallback;
+      fallback = undefined;
+      return;
+    }
+    const label = document.createElement('span');
+    label.className = 'image-fallback';
+    label.setAttribute('aria-hidden', 'true');
+    img.replaceWith(label);
+  }
+  img.addEventListener('error', recover);
+  recover();
+}
+
 export function enablePlayback(cards: HTMLElement[]) {
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const preloadedGifs = new Set<string>();
@@ -35,6 +57,8 @@ export function enablePlayback(cards: HTMLElement[]) {
   }
 
   for (const card of cards) {
+    const image = card.querySelector<HTMLImageElement>('.artwork-img');
+    if (image) guardImage(image, card.dataset.gif, card);
     const trigger = card.querySelector<HTMLAnchorElement>('.cell-button');
 
     card.addEventListener('pointerenter', (event) => {

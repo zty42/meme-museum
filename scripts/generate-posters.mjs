@@ -1,4 +1,5 @@
-import { readdir, mkdir, stat } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { readFile, writeFile, readdir, mkdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 
@@ -6,11 +7,11 @@ const MEMES_DIR = path.resolve('public/memes');
 const POSTERS_DIR = path.join(MEMES_DIR, 'posters');
 const force = process.argv.includes('--force');
 
-async function isUpToDate(inputStat, outputPath) {
+async function isUpToDate(hash, stamp, outputPath) {
   if (force) return false;
   try {
-    const outStat = await stat(outputPath);
-    return outStat.mtimeMs >= inputStat.mtimeMs;
+    await stat(outputPath);
+    return (await readFile(stamp, 'utf8')) === hash;
   } catch {
     return false;
   }
@@ -19,6 +20,7 @@ async function isUpToDate(inputStat, outputPath) {
 async function main() {
   await mkdir(POSTERS_DIR, { recursive: true });
 
+  await mkdir('.astro/posters', { recursive: true });
   const entries = await readdir(MEMES_DIR, { withFileTypes: true });
   const gifFiles = entries
     .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.gif'))
@@ -39,16 +41,20 @@ async function main() {
     const outputPath = path.join(POSTERS_DIR, `${stem}.webp`);
 
     const gifStat = await stat(inputPath);
-    if (await isUpToDate(gifStat, outputPath)) {
+    const data = await readFile(inputPath);
+    const hash = createHash('sha256').update(data).digest('hex');
+    const stamp = path.join('.astro/posters', filename + '.sha256');
+    if (await isUpToDate(hash, stamp, outputPath)) {
       skipped += 1;
       continue;
     }
 
-    const image = sharp(inputPath, { animated: false, page: 0 });
+    const image = sharp(data, { animated: false, page: 0 });
     const meta = await image.metadata();
 
     await image.webp({ quality: 82 }).toFile(outputPath);
 
+    await writeFile(stamp, hash);
     const posterStat = await stat(outputPath);
     const gifKb = (gifStat.size / 1024).toFixed(1);
     const posterKb = (posterStat.size / 1024).toFixed(1);

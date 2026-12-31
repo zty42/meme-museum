@@ -31,7 +31,7 @@ const locales = ['zh', 'en'] as const;
   <main>
     <section>
       <figure>
-        <img src={meme.gif} alt={meme.title.en} width={meme.width} height={meme.height}
+        <img data-poster={meme.poster} src={meme.gif} alt={meme.title.en} width={meme.width} height={meme.height}
           style={`view-transition-name: gif-${meme.id}`} />
       </figure>
       <article>
@@ -63,34 +63,36 @@ const locales = ['zh', 'en'] as const;
 </BaseLayout>
 
 <script>
-  import { enablePlayback } from '../../lib/playback';
+  import { readLocale, localeSearch } from '../../lib/locale';
+  import { enablePlayback, guardImage } from '../../lib/playback';
   const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-meme-card]'));
   enablePlayback(cards);
+  const mainImage = document.querySelector<HTMLImageElement>('figure img')!;
   const back = document.querySelector<HTMLAnchorElement>('#back')!;
   const copy = document.querySelector<HTMLButtonElement>('#copy')!;
   const url = new URL(location.href);
-  let lang = url.searchParams.get('lang');
-  try { lang ??= localStorage.getItem('meme-lang'); } catch {}
-  let english = lang !== 'zh';
+  let english = readLocale(url.searchParams) === 'en';
   function render() {
     const locale = english ? 'en' : 'zh';
     document.documentElement.lang = english ? 'en' : 'zh-CN';
     const title = document.querySelector(`h1 [lang="${locale}"]`)!.textContent!;
     document.title = title + ' · Meme Museum';
-    document.querySelector('figure img')!.setAttribute('alt', title);
+    mainImage.alt = title;
     copy.textContent = english ? 'Copy link' : '复制链接';
     for (const link of document.querySelectorAll<HTMLAnchorElement>('a:not([download]):not(.tags a)')) {
-      link.search = english ? '' : '?lang=zh';
+      link.search = localeSearch(locale, url.searchParams);
     }
     document.querySelector('.prev')?.setAttribute('aria-label', english ? 'Previous' : '上一张');
     document.querySelector('.next')?.setAttribute('aria-label', english ? 'Next' : '下一张');
     for (const card of cards) {
       const label = (english ? card.dataset.titleEn : card.dataset.titleZh)!;
       card.querySelector('a')!.setAttribute('aria-label', label);
-      card.querySelector('img')!.alt = label;
+      const img = card.querySelector('img');
+      if (img) img.alt = label;
     }
   }
   render();
+  guardImage(mainImage, mainImage.dataset.poster);
   document.querySelector('#language')!.addEventListener('click', () => {
     english = !english;
     const locale = english ? 'en' : 'zh';

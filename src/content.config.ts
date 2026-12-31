@@ -11,7 +11,7 @@ const assetUrl = z
 const memes = defineCollection({
   loader: file('src/data/memes.json'),
   schema: z.object({
-    id: z.string().min(1),
+    id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
     title: z.object({
       zh: z.string().min(1),
       en: z.string().min(1),
@@ -26,7 +26,7 @@ const memes = defineCollection({
     }),
     keywords: z.array(z.string()).default([]),
     source: z.string().optional(),
-    createdAt: z.string().optional(),
+    createdAt: z.string().date().optional(),
   }),
 });
 

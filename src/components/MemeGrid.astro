@@ -98,6 +98,7 @@ const { memes } = Astro.props;
 </style>
 
 <script>
+  import { readLocale, localeSearch } from '../lib/locale';
   type Locale = 'zh' | 'en';
 
   const I18N = {
@@ -143,6 +144,7 @@ const { memes } = Astro.props;
   function applyLocale(lang: Locale, persist = false) {
     currentLang = lang;
     const dict = I18N[lang];
+    const search = localeSearch(lang, initialParams);
 
     document.documentElement.lang = dict.htmlLang;
     document.title = dict.pageTitle;
@@ -157,7 +159,7 @@ const { memes } = Astro.props;
       const title = getCardTitle(card, lang);
       const btn = card.querySelector<HTMLAnchorElement>('.cell-button');
       const img = card.querySelector<HTMLImageElement>('.artwork-img');
-      if (btn) btn.search = lang === 'zh' ? '?lang=zh' : '';
+      if (btn) btn.search = search;
       if (btn) btn.setAttribute('aria-label', title);
       if (img) img.alt = title;
     }
@@ -185,7 +187,7 @@ const { memes } = Astro.props;
   function syncUrl() {
     const params = new URLSearchParams();
     if (queryText.trim()) params.set('q', queryText.trim());
-    if (currentLang !== 'en') params.set('lang', currentLang);
+    if (localeSearch(currentLang, initialParams)) params.set('lang', currentLang);
     const query = params.toString();
     const nextUrl = query ? `${window.location.pathname}?${query}` : window.location.pathname;
     window.history.replaceState(null, '', nextUrl);
@@ -252,16 +254,7 @@ const { memes } = Astro.props;
 
   // Hydrate initial language & search state from URL / localStorage
   const initialParams = new URLSearchParams(window.location.search);
-  const urlLang = initialParams.get('lang');
-  let storedLang: string | null = null;
-  try {
-    storedLang = window.localStorage.getItem('meme-lang');
-  } catch {
-    storedLang = null;
-  }
-  const initialLang: Locale = urlLang === 'zh' || (!urlLang && storedLang === 'zh') ? 'zh' : 'en';
-  applyLocale(initialLang, false);
-
+  applyLocale(readLocale(initialParams));
   queryText = initialParams.get('q') ?? initialParams.get('tag') ?? '';
   if (searchInput && queryText) searchInput.value = queryText;
   applySearch(false);

@@ -10,6 +10,10 @@
 - **首屏性能与缓存优化**：首屏默认加载自动生成的轻量 `.webp` 首帧封面 + 原生 `loading="lazy"`，悬停或点击时按需播放 `.gif`；通过 [public/_headers](public/_headers) 为静态资源配置长效缓存。
 - **零数据库管理**：通过 Astro Content Collections + Zod Schema 在构建时校验 [src/data/memes.json](src/data/memes.json)，元数据不直接暴露为网络 JSON 请求，且同时兼容本地文件与外部图床 / R2 URL。
 
+链接中的 `lang=en` 或 `lang=zh` 优先于本机偏好。只有手动切换语言才会修改偏好。
+
+构建时会检查 ID 唯一性、本地图片是否可读及 GIF 格式和尺寸，并给本地图片链接附加内容版本号。ID 使用小写字母、数字和单连字符，日期使用 `YYYY-MM-DD`。外部图片保留原 URL，由图床管理缓存。
+
 ## 快速开始
 
 ```bash
@@ -21,6 +25,9 @@ pnpm run posters
 
 # 启动本地开发服务器
 pnpm run dev
+
+# 回归测试（Node.js 22.6+）
+pnpm test
 
 # 类型检查与 Schema 校验
 pnpm run check
