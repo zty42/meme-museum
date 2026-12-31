@@ -1,12 +1,13 @@
-# Funny Meme
+# Meme Museum
 
-纯静态 Meme GIF 展示画廊，基于 **Astro** 构建，部署于 **Cloudflare Workers（Static Assets）**，零数据库、零后端运行时。
+纯静态 Meme GIF 博物馆画廊，基于 **Astro** 构建，部署于 **Cloudflare Workers（Static Assets）**，零数据库、零后端运行时。
 
 ## 特性
 
-- **极简展墙风格**：无边框高留白 4 列沙龙网格，保持 GIF 原始宽高比不裁切，点击进入独立详情页 `/meme/<id>/`，支持下载、复制链接和同标签推荐。
-- **首屏性能优化**：首屏默认加载自动生成的轻量 `.webp` 首帧封面 + 原生 `loading="lazy"`，悬停或点击时按需加载播放 `.gif`。
-- **中英双语 & 跨语言搜索**：支持 `中 / EN` 实时切换；搜索框支持同时模糊检索中英文标题、中英文标签与 `keywords`（按 `/` 快捷聚焦）。
+- **极简展墙风格**：无边框高留白 4 列沙龙网格，保持 GIF 原始宽高比不裁切；点击进入独立详情页 `/meme/<id>/`，支持下载 GIF、复制链接与同标签推荐。
+- **三态深浅色模式**：支持 `跟随系统 / 亮色 / 暗色` 三态切换（Kubai duotone 图标），无白屏闪烁并自动记忆偏好。
+- **默认英文 & 双语跨语言搜索**：默认英文界面，支持 `EN / 中` 实时切换；搜索框可同时模糊检索中英文标题、中英文标签与 `keywords`（按 `/` 快捷聚焦）。
+- **首屏性能与缓存优化**：首屏默认加载自动生成的轻量 `.webp` 首帧封面 + 原生 `loading="lazy"`，悬停或点击时按需播放 `.gif`；通过 [public/_headers](public/_headers) 为静态资源配置长效缓存。
 - **零数据库管理**：通过 Astro Content Collections + Zod Schema 在构建时校验 [src/data/memes.json](src/data/memes.json)，元数据不直接暴露为网络 JSON 请求，且同时兼容本地文件与外部图床 / R2 URL。
 
 ## 快速开始

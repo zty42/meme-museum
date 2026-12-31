@@ -1,14 +1,14 @@
 # AGENTS.md
 
-This file provides guidance for AI coding agents working on **Funny Meme** (`funny-meme`).
+This file provides guidance for AI coding agents working on **Meme Museum** (`funny-meme`).
 
 ## Project Overview
 
 - **Framework**: Astro 5 (`output: 'static'`, pure SSG, zero SSR adapter).
-- **Deployment**: Cloudflare Workers Static Assets (`wrangler.jsonc` serving `./dist` with `not_found_handling: "404-page"`).
+- **Deployment**: Cloudflare Workers Static Assets (`wrangler.jsonc` serving `./dist` with `not_found_handling: "404-page"`, static cache headers in `public/_headers`).
 - **Data Storage**: Zero database. All meme metadata lives in `src/data/memes.json` and is loaded at build time via Astro Content Collections (`file()` loader in `src/content.config.ts`). `memes.json` is never copied to `dist/`.
 - **Assets & Posters**: Animated GIFs live in `public/memes/*.gif` (or external HTTP/HTTPS URLs such as Cloudflare R2). Static first-frame WebP posters are generated into `public/memes/posters/*.webp` by `scripts/generate-posters.mjs` (incremental; gitignored; automatically executed as part of `pnpm run build`).
-- **UI**: Minimalist museum-wall aesthetic (`#f0f0f0` canvas, `#ffffff` borderless floating top pill, dedicated detail pages at `src/pages/meme/[id].astro`, monochrome `#101010` ink). Bilingual (`zh` / `en`) with cross-language search.
+- **UI & Theme**: Minimalist museum-wall aesthetic (`#f0f0f0` light / `#111111` dark canvas, borderless floating top pill, dedicated detail pages at `src/pages/meme/[id].astro`). Default locale is English (`en`) with `EN / 中` bilingual toggle and cross-language search. Three-state theme toggle (`system` / `light` / `dark`) in `src/components/ThemeToggle.astro` using Kubai duotone icons, initialized before paint in `src/layouts/BaseLayout.astro`.
 
 ## Key Commands
 
@@ -73,8 +73,8 @@ pnpm run preview    # Preview ./dist locally with Wrangler
 ## Architectural & UI Conventions
 
 - **No categories**: Only flat bilingual `tags` (`tags.zh` / `tags.en`) are used. Do not reintroduce a separate category taxonomy unless requested.
-- **No copy/download action buttons**: Copy/download buttons were intentionally omitted from the detail view unless explicitly requested later.
-- **Design tokens**: Define all colors, fonts, radii, and easing curves in `src/styles/tokens.css`. Avoid hardcoded hex colors outside `tokens.css`.
+- **Default language**: English (`en`) is the default locale. Keep default URLs clean (`/` and `/meme/<id>/`) and only append `?lang=zh` when Chinese is selected.
+- **Design tokens & theming**: Define all light/dark colors, fonts, radii, and easing curves in `src/styles/tokens.css` (`:root` and `:root[data-theme="dark"]`). Avoid hardcoded hex colors outside `tokens.css`.
 - **Cross-language search**: `MemeCard.astro` pre-computes `data-search` from `title.zh`, `title.en`, `tags.zh`, `tags.en`, and `keywords` so users can search in either language regardless of active UI locale.
 - **Validation**: Always run `pnpm run check` and `pnpm run build` after editing components, styles, or `memes.json`.
 - **Task tracking**: Keep `TODO.md` up to date when completing planned items or adding new backlog tasks.
