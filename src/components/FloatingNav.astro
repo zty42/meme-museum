@@ -1,10 +1,21 @@
 ---
+const rollingWords = ['Funny', 'Cute', 'Wild', 'Silly', 'Chaos'];
 ---
 
 <header class="floating-top" aria-label="顶部导航与搜索">
   <div class="top-pill">
     <a href="/" class="nav-brand" id="nav-brand-reset" aria-label="Funny Meme">
-      <span class="brand-text">Funny Meme</span>
+      <span class="brand-text">
+        <span class="brand-roller" aria-hidden="true">
+          <span class="roller-track">
+            {rollingWords.map((word) => (
+              <span class="roller-word">{word}</span>
+            ))}
+            <span class="roller-word">{rollingWords[0]}</span>
+          </span>
+        </span>
+        <span class="brand-static">Meme</span>
+      </span>
     </a>
 
     <span class="pill-divider" aria-hidden="true"></span>
@@ -89,11 +100,70 @@
   }
 
   .brand-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.24em;
     font-family: var(--font-display);
     font-size: 1.625rem;
     font-weight: 400;
-    line-height: 1;
+    line-height: 1.2;
     letter-spacing: 0.02em;
+  }
+
+  .brand-roller {
+    display: inline-block;
+    height: 1.2em;
+    min-width: 2.65em;
+    overflow: hidden;
+    vertical-align: bottom;
+    mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  }
+
+  .roller-track {
+    display: flex;
+    flex-direction: column;
+    will-change: transform;
+    animation: brand-roll 15s cubic-bezier(0.45, 0, 0.15, 1) infinite;
+  }
+
+  .nav-brand:hover .roller-track {
+    animation-play-state: paused;
+  }
+
+  .roller-word {
+    display: block;
+    height: 1.2em;
+    line-height: 1.2em;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  @keyframes brand-roll {
+    0%, 16% {
+      transform: translateY(0);
+    }
+    20%, 36% {
+      transform: translateY(-1.2em);
+    }
+    40%, 56% {
+      transform: translateY(-2.4em);
+    }
+    60%, 76% {
+      transform: translateY(-3.6em);
+    }
+    80%, 96% {
+      transform: translateY(-4.8em);
+    }
+    100% {
+      transform: translateY(-6em);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .roller-track {
+      animation: none;
+    }
   }
 
   .pill-divider {
