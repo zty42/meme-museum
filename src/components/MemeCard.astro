@@ -40,7 +40,7 @@ const displayHeight = Math.round(meme.height * scale);
   >
     <span
       class="artwork-frame"
-      style={`view-transition-name: meme-${meme.id}; aspect-ratio: ${meme.width} / ${meme.height};`}
+      style={`--artwork-name: meme-${meme.id}; aspect-ratio: ${meme.width} / ${meme.height};`}
     >
       {meme.poster && <img
         src={meme.poster}
@@ -57,11 +57,23 @@ const displayHeight = Math.round(meme.height * scale);
 
 <style>
   .salon-cell {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
     min-height: 280px;
     min-width: 0;
+  }
+
+  .salon-cell :global(.preview-play) {
+    position: absolute;
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 50%;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    cursor: pointer;
   }
 
   .salon-cell[hidden] {
@@ -88,6 +100,10 @@ const displayHeight = Math.round(meme.height * scale);
     }
   }
 
+  [data-transition-card] .artwork-frame {
+    view-transition-name: var(--artwork-name);
+  }
+
   .artwork-frame {
     width: 100%;
     position: relative;
@@ -110,6 +126,7 @@ const displayHeight = Math.round(meme.height * scale);
 
   @media (max-width: 640px) {
     .salon-cell {
+    position: relative;
       min-height: 200px;
     }
   }

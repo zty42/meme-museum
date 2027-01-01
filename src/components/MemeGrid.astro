@@ -9,6 +9,31 @@ interface Props {
 const { memes } = Astro.props;
 ---
 
+<script is:inline>
+  // Only the selected artwork should travel between the grid and detail page.
+  (() => {
+    function select(url) {
+      const id = url && new URL(url).pathname.match(/^\/meme\/([a-z0-9-]+)\/?$/)?.[1];
+      const previous = document.querySelector('[data-transition-card]');
+      if (previous) delete previous.dataset.transitionCard;
+      const card = id && document.querySelector(`[data-meme-card][data-id="${id}"]`);
+      if (card) card.dataset.transitionCard = '';
+    }
+    document.addEventListener('click', event => {
+      const link = event.target.closest('.cell-button');
+      if (link && !event.metaKey && !event.ctrlKey) select(link.href);
+    });
+    window.addEventListener('pageswap', event => {
+      if (event.activation?.entry?.url) select(event.activation.entry.url);
+    });
+    window.addEventListener('pagereveal', () => {
+      if (!('navigation' in window)) return;
+      const from = window.navigation?.activation?.from?.url;
+      if (from) select(from);
+    });
+  })();
+</script>
+
 <main class="salon-canvas">
   <div class="salon-grid" id="meme-grid">
     {memes.map((meme) => (
@@ -57,10 +82,10 @@ const { memes } = Astro.props;
     }
   }
 
-  /* Let the first and last rows reach the playback zone on tall touch screens. */
-  @media (hover: none) and (pointer: coarse) {
+  /* Stable insets keep cards still as mobile browser bars expand during navigation. */
+  @media (hover: none), (pointer: coarse) {
     .salon-canvas {
-      padding-block: max(7.5rem, 50dvh - 13rem) max(4.5rem, 50dvh - 13rem);
+      padding-block: max(7.5rem, 50svh - 13rem) max(4.5rem, 50lvh - 13rem);
     }
   }
 

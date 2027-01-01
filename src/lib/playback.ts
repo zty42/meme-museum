@@ -19,12 +19,25 @@ export function centeredCard(visible: Iterable<HTMLElement>, width: number, heig
 
 export function enablePlayback(cards: HTMLElement[], followScroll = false) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const touch = matchMedia('(hover: none) and (pointer: coarse)');
+  const touch = matchMedia('(hover: none), (pointer: coarse)');
   let active: HTMLElement | undefined;
+  let retry: AbortController | undefined;
+
+  function release(video: HTMLVideoElement) {
+    if (video.src.startsWith('blob:')) URL.revokeObjectURL(video.src);
+    video.remove();
+    video.removeAttribute('src');
+    video.load();
+  }
 
   function stop(card: HTMLElement) {
-    if (card === active) active = undefined;
+    if (card === active) {
+      active = undefined;
+      retry?.abort();
+      retry = undefined;
+    }
     delete card.dataset.playing;
+    card.querySelector('.preview-play')?.remove();
     const video = card.querySelector('video');
     if (!video) return;
     video.pause();
@@ -32,9 +45,7 @@ export function enablePlayback(cards: HTMLElement[], followScroll = false) {
       video.currentTime = 0;
       return;
     }
-    video.remove();
-    video.removeAttribute('src');
-    video.load();
+    release(video);
   }
 
   function getVideo(card: HTMLElement) {
@@ -42,13 +53,32 @@ export function enablePlayback(cards: HTMLElement[], followScroll = false) {
     const existing = frame.querySelector('video');
     if (existing) return existing;
     const video = document.createElement('video');
-    video.muted = video.loop = video.playsInline = true;
+    video.defaultMuted = video.muted = true;
+    video.loop = video.playsInline = true;
     video.setAttribute('aria-hidden', 'true');
-    if (frame.querySelector('img')) video.style.opacity = '0';
-    video.onplaying = () => { video.style.opacity = ''; };
-    video.onerror = () => {
-      video.remove();
-      delete card.dataset.playing;
+    const poster = frame.querySelector('img');
+    if (poster) video.poster = poster.currentSrc || poster.src;
+    video.onplaying = () => card.querySelector('.preview-play')?.remove();
+    video.onerror = async () => {
+      if (!video.isConnected) return;
+      // Some mobile players reject a full 200 response to a byte-range request.
+      if (active === card && followScroll && touch.matches && !video.src.startsWith('blob:')) {
+        retry = new AbortController();
+        const { signal } = retry;
+        try {
+          const response = await fetch(card.dataset.video!, { signal });
+          if (!response.ok) throw new Error(String(response.status));
+          const blob = await response.blob();
+          if (signal.aborted || active !== card) return;
+          video.src = URL.createObjectURL(blob);
+          play(card, video);
+          return;
+        } catch {
+          if (signal.aborted) return;
+        }
+      }
+      release(video);
+      if (active === card) stop(card);
       if (!frame.querySelector('img')) frame.classList.add('image-fallback');
     };
     video.src = card.dataset.video!;
@@ -61,9 +91,24 @@ export function enablePlayback(cards: HTMLElement[], followScroll = false) {
     if (active) stop(active);
     active = card;
     card.dataset.playing = 'true';
-    const video = getVideo(card);
-    video.play().catch(() => {
-      if (video.isConnected && video.paused) stop(card);
+    play(card, getVideo(card));
+  }
+
+  function play(card: HTMLElement, video: HTMLVideoElement) {
+    video.play().catch(error => {
+      if (active !== card || !video.isConnected || !video.paused || video.error) return;
+      if (error.name !== 'NotAllowedError' || !followScroll || !touch.matches) {
+        stop(card);
+        return;
+      }
+      // Retry synchronously from a user gesture without hijacking the detail link.
+      if (card.querySelector('.preview-play')) return;
+      const button = document.createElement('button');
+      button.className = 'preview-play';
+      button.textContent = '▶';
+      button.setAttribute('aria-label', document.documentElement.lang.startsWith('zh') ? '播放预览' : 'Play preview');
+      button.onclick = () => play(card, video);
+      card.append(button);
     });
   }
 
@@ -74,7 +119,7 @@ export function enablePlayback(cards: HTMLElement[], followScroll = false) {
 
     function fallback() {
       img?.remove();
-      getVideo(card).style.opacity = '';
+      getVideo(card).removeAttribute('poster');
     }
     img?.addEventListener('error', fallback, { once: true });
     if (!img || (img.complete && !img.naturalWidth)) fallback();
