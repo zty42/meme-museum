@@ -167,6 +167,46 @@
     "createdAt": "2026-12-31"
   },
   {
+    "id": "tabby-cat-trots-over",
+    "title": {
+      "zh": "猫猫小跑而来",
+      "en": "Cat Trotting Over"
+    },
+    "video": "/memes/tabby-cat-trots-over.mp4",
+    "poster": "/memes/posters/tabby-cat-trots-over.webp",
+    "width": 684,
+    "height": 684,
+    "tags": {
+      "zh": [
+        "猫",
+        "狸花猫",
+        "小跑",
+        "甩头",
+        "可爱"
+      ],
+      "en": [
+        "cat",
+        "tabby cat",
+        "trot",
+        "head shake",
+        "cute"
+      ]
+    },
+    "keywords": [
+      "run over",
+      "running",
+      "floppy ears",
+      "ear flip",
+      "bed",
+      "paolai",
+      "xiaopao",
+      "lihua",
+      "maomao"
+    ],
+    "source": "https://x.com/Alex557_/status/2138874573278097638",
+    "createdAt": "2027-01-01"
+  },
+  {
     "id": "two-orange-cats-cuddling",
     "title": {
       "zh": "两只橘猫贴贴",
