@@ -15,12 +15,13 @@
 - [x] 构建校验重复 ID、日期、路径和本地 MP4 编码和尺寸，按资源内容更新缓存版本
 - [x] 首页封面失败时使用视频，详情视频失败时保留封面和双语提示
 - [x] 全部素材使用静音 MP4，按需在浏览器后台生成 GIF（最高 15 FPS），同页复用下载结果
+- [x] 触屏首页按屏幕中心自动播放单张 MP4，离开后恢复封面，尊重减少动态效果设置
 
 ## 待办 / 计划中
 
 - [ ] 持续扩充正式 Meme GIF 图库内容（`public/memes/` + `src/data/memes.json`）
 - [ ] 当图库超过 50 张后：优化首屏前 4–8 张封面为 `loading="eager"`，并考虑 `content-visibility: auto` 或分页/无限滚动
-- [ ] 移动端与窄屏细节打磨（触控预览、顶部胶囊响应式宽度）
+- [ ] 移动端与窄屏细节打磨（顶部胶囊响应式宽度）
 - [ ] SEO 与社交分享优化（Open Graph / Twitter Card 预览图、Sitemap）
 - [ ] 绑定自定义域名并在 Cloudflare 开启防盗链（Hotlink Protection / WAF）
 

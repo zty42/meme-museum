@@ -67,3 +67,19 @@ test('worker writes a looping GIF with the requested frame delays and colors', a
   assert.deepEqual({ format, pages, delay, loop }, { format: 'gif', pages: 2, delay: [60, 70], loop: 0 });
   assert.deepEqual([...await image.removeAlpha().raw().toBuffer()], [255, 0, 0, 0, 255, 0]);
 });
+
+test('mobile preview picks one nearest card and skips hidden or peripheral cards', async () => {
+  const { centeredCard } = await import('../src/lib/playback.ts');
+  const card = (left, top) => ({
+    getBoundingClientRect: () => ({ left, top, width: 200, height: 200 }),
+  });
+  const left = card(0, 300);
+  const right = card(200, 300);
+  const edge = card(100, 590);
+  assert.equal(centeredCard([right, left], 400, 800), left);
+  assert.equal(centeredCard([left, right], 400, 800), left);
+  assert.equal(centeredCard([left, card(100, 150)], 400, 800), left);
+  left.hidden = true;
+  assert.equal(centeredCard([left, right], 400, 800), right);
+  assert.equal(centeredCard([left, edge], 400, 800), undefined);
+});

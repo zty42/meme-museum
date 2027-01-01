@@ -57,6 +57,13 @@ const { memes } = Astro.props;
     }
   }
 
+  /* Let the first and last rows reach the playback zone on tall touch screens. */
+  @media (hover: none) and (pointer: coarse) {
+    .salon-canvas {
+      padding-block: max(7.5rem, 50dvh - 13rem) max(4.5rem, 50dvh - 13rem);
+    }
+  }
+
   .empty-state {
     min-height: 48vh;
     display: flex;
@@ -133,7 +140,7 @@ const { memes } = Astro.props;
   const resetEmptyBtn = document.getElementById('reset-filters-empty');
 
   import { enablePlayback } from '../lib/playback';
-  const stopPlayback = enablePlayback(cards);
+  const playback = enablePlayback(cards, true);
   let queryText = '';
   let currentLang: Locale = 'en';
 
@@ -203,7 +210,7 @@ const { memes } = Astro.props;
 
       card.hidden = !isVisible;
       if (!isVisible && card.dataset.playing === 'true') {
-        stopPlayback(card);
+        playback.stop(card);
       }
       if (isVisible) visibleCount += 1;
     }
@@ -211,6 +218,7 @@ const { memes } = Astro.props;
     if (searchClear) searchClear.hidden = !queryText;
     if (emptyStateEl) emptyStateEl.hidden = visibleCount > 0;
 
+    playback.refresh();
     if (updateUrl) syncUrl();
   }
 
