@@ -17,6 +17,45 @@
     "createdAt": "2026-12-31"
   },
   {
+    "id": "cat-robbery",
+    "title": {
+      "zh": "被咪打劫",
+      "en": "Robbed by a Cat"
+    },
+    "gif": "/memes/cat-robbery.gif",
+    "poster": "/memes/posters/cat-robbery.webp",
+    "width": 290,
+    "height": 374,
+    "tags": {
+      "zh": [
+        "猫",
+        "橘猫",
+        "打劫",
+        "举枪",
+        "威胁"
+      ],
+      "en": [
+        "cat",
+        "orange cat",
+        "robbery",
+        "gun",
+        "threat"
+      ]
+    },
+    "keywords": [
+      "stick up",
+      "handgun",
+      "pistol",
+      "pointing gun",
+      "beimi dajie",
+      "dajie",
+      "juqiang",
+      "jvmao"
+    ],
+    "source": "https://x.com/CatyPeryx/status/2138342101188526168",
+    "createdAt": "2027-01-01"
+  },
+  {
     "id": "cat-with-warning-light",
     "title": {
       "zh": "猫猫警报",
