@@ -1,85 +1,61 @@
-export function guardImage(img: HTMLImageElement, fallback?: string, card?: HTMLElement) {
-  function recover() {
-    // A cached failure can happen before the module attaches its listener.
-    if (!img.complete || img.naturalWidth) return;
-    if (card) {
-      card.dataset.hasPoster = 'false';
-      delete card.dataset.playing;
-    }
-    if (fallback && img.getAttribute('src') !== fallback) {
-      img.src = fallback;
-      fallback = undefined;
-      return;
-    }
-    const label = document.createElement('span');
-    label.className = 'image-fallback';
-    label.setAttribute('aria-hidden', 'true');
-    img.replaceWith(label);
-  }
-  img.addEventListener('error', recover);
-  recover();
-}
-
 export function enablePlayback(cards: HTMLElement[]) {
-  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const preloadedGifs = new Set<string>();
-  // --- Hover GIF playback ---
-  function startPlayback(card: HTMLElement) {
-    if (card.dataset.hasPoster !== 'true') return;
-    const gifUrl = card.dataset.gif;
-    const img = card.querySelector<HTMLImageElement>('.artwork-img');
-    if (!gifUrl || !img) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-    card.dataset.playing = 'true';
-    if (preloadedGifs.has(gifUrl)) {
-      img.src = gifUrl;
+  function stop(card: HTMLElement) {
+    delete card.dataset.playing;
+    const video = card.querySelector('video');
+    if (!video) return;
+    video.pause();
+    if (!card.querySelector('img')) {
+      video.currentTime = 0;
       return;
     }
-
-    const loader = new Image();
-    loader.onload = () => {
-      preloadedGifs.add(gifUrl);
-      if (card.dataset.playing === 'true') {
-        img.src = gifUrl;
-      }
-    };
-    loader.src = gifUrl;
-  }
-
-  function stopPlayback(card: HTMLElement) {
-    if (card.dataset.hasPoster !== 'true') return;
-    const posterUrl = card.dataset.poster;
-    const img = card.querySelector<HTMLImageElement>('.artwork-img');
-    if (!posterUrl || !img) return;
-
-    delete card.dataset.playing;
-    img.src = posterUrl;
+    video.remove();
+    video.removeAttribute('src');
+    video.load();
   }
 
   for (const card of cards) {
-    const image = card.querySelector<HTMLImageElement>('.artwork-img');
-    if (image) guardImage(image, card.dataset.gif, card);
-    const trigger = card.querySelector<HTMLAnchorElement>('.cell-button');
+    const frame = card.querySelector<HTMLElement>('.artwork-frame')!;
+    const link = card.querySelector('a')!;
+    const img = frame.querySelector('img');
 
-    card.addEventListener('pointerenter', (event) => {
-      if (event.pointerType === 'touch' || reducedMotionQuery.matches) return;
-      startPlayback(card);
-    });
+    function getVideo() {
+      const existing = frame.querySelector('video');
+      if (existing) return existing;
+      const video = document.createElement('video');
+      video.muted = video.loop = video.playsInline = true;
+      video.setAttribute('aria-hidden', 'true');
+      if (frame.querySelector('img')) video.style.opacity = '0';
+      video.onplaying = () => { video.style.opacity = ''; };
+      video.onerror = () => {
+        video.remove();
+        delete card.dataset.playing;
+        if (!frame.querySelector('img')) frame.classList.add('image-fallback');
+      };
+      video.src = card.dataset.video!;
+      frame.append(video);
+      return video;
+    }
 
-    card.addEventListener('pointerleave', (event) => {
-      if (event.pointerType === 'touch') return;
-      stopPlayback(card);
-    });
-
-    trigger?.addEventListener('focus', () => {
-      if (reducedMotionQuery.matches) return;
-      startPlayback(card);
-    });
-
-    trigger?.addEventListener('blur', () => {
-      stopPlayback(card);
-    });
+    function start() {
+      if (reduced.matches) return;
+      card.dataset.playing = 'true';
+      const video = getVideo();
+      video.play().catch(() => {
+        if (video.isConnected && video.paused) stop(card);
+      });
+    }
+    function fallback() {
+      img?.remove();
+      getVideo().style.opacity = '';
+    }
+    img?.addEventListener('error', fallback, { once: true });
+    if (!img || (img.complete && !img.naturalWidth)) fallback();
+    card.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') start(); });
+    card.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') stop(card); });
+    link.addEventListener('focus', () => { if (link.matches(':focus-visible')) start(); });
+    link.addEventListener('blur', () => stop(card));
   }
-
-  return stopPlayback;
+  return stop;
 }

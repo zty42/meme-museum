@@ -31,12 +31,13 @@ const locales = ['zh', 'en'] as const;
   <main>
     <section>
       <figure>
-        <img data-poster={meme.poster} src={meme.gif} alt={meme.title.en} width={meme.width} height={meme.height}
-          style={`view-transition-name: gif-${meme.id}`} />
+        <video src={meme.video} poster={meme.poster} width={meme.width} height={meme.height}
+          muted loop playsinline aria-label={meme.title.en} data-times={JSON.stringify(meme.times)}
+          data-fps={meme.fps} style={`view-transition-name: meme-${meme.id}`}></video>
       </figure>
       <article>
         <h1>{locales.map(lang => <span lang={lang}>{meme.title[lang]}</span>)}</h1>
-        <p>GIF · {meme.width} × {meme.height} px {meme.createdAt && ` · ${meme.createdAt}`}</p>
+        <p>MP4 · {meme.width} × {meme.height} px {meme.createdAt && ` · ${meme.createdAt}`}</p>
         <div class="tag-slot">
           {locales.map(lang => (
             <div class="tags" lang={lang}>
@@ -45,9 +46,9 @@ const locales = ['zh', 'en'] as const;
           ))}
         </div>
         <div class="actions">
-          <a download={`${meme.id}.gif`} href={meme.gif}>
+          <button id="download" data-name={`${meme.id}.gif`} aria-live="polite">
             ↓ <span lang="zh">下载 GIF</span><span lang="en">Download GIF</span>
-          </a>
+          </button>
           <button id="copy" aria-live="polite"></button>
         </div>
       </article>
@@ -66,10 +67,13 @@ const locales = ['zh', 'en'] as const;
 
 <script>
   import { readLocale, localeSearch } from '../../lib/locale';
-  import { enablePlayback, guardImage } from '../../lib/playback';
+  import { enablePlayback } from '../../lib/playback';
   const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-meme-card]'));
   enablePlayback(cards);
-  const mainImage = document.querySelector<HTMLImageElement>('figure img')!;
+  const video = document.querySelector('figure video') as HTMLVideoElement;
+  const download = document.querySelector<HTMLButtonElement>('#download')!;
+  let gifUrl = '';
+  let failed = false;
   const back = document.querySelector<HTMLAnchorElement>('#back')!;
   const copy = document.querySelector<HTMLButtonElement>('#copy')!;
   const url = new URL(location.href);
@@ -79,7 +83,8 @@ const locales = ['zh', 'en'] as const;
     document.documentElement.lang = english ? 'en' : 'zh-CN';
     const title = document.querySelector(`h1 [lang="${locale}"]`)!.textContent!;
     document.title = title + ' · Meme Museum';
-    mainImage.alt = title;
+    video.setAttribute('aria-label', title);
+    if (!download.disabled || video.error) download.textContent = downloadLabel();
     copy.textContent = english ? 'Copy link' : '复制链接';
     for (const link of document.querySelectorAll<HTMLAnchorElement>('a:not([download]):not(.tags a)')) {
       link.search = localeSearch(locale, url.searchParams);
@@ -93,8 +98,55 @@ const locales = ['zh', 'en'] as const;
       if (img) img.alt = label;
     }
   }
+  function downloadLabel() {
+    if (video.error) return english ? 'Video unavailable' : '视频暂不可用';
+    if (failed) return english ? 'Retry GIF download' : '重试下载 GIF';
+    return english ? '↓ Download GIF' : '↓ 下载 GIF';
+  }
   render();
-  guardImage(mainImage, mainImage.dataset.poster);
+  video.muted = true;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) video.controls = true;
+  else video.play().catch(() => { if (!video.error) video.controls = true; });
+
+  function unavailable() {
+    video.controls = false;
+    if (!video.poster) {
+      video.hidden = true;
+      video.parentElement!.classList.add('image-fallback');
+    }
+    download.disabled = true;
+    download.textContent = downloadLabel();
+  }
+  video.addEventListener('error', unavailable);
+  if (video.error) unavailable();
+
+  download.onclick = async () => {
+    failed = false;
+    download.disabled = true;
+    try {
+      if (!gifUrl) {
+        download.textContent = '0%';
+        const { encodeGif } = await import('../../lib/gif');
+        const blob = await encodeGif(video, percent => { download.textContent = percent + '%'; });
+        gifUrl = URL.createObjectURL(blob);
+      }
+      const link = document.createElement('a');
+      link.href = gifUrl;
+      link.download = download.dataset.name!;
+      document.body.append(link);
+      link.click();
+      link.remove();
+    } catch (error) {
+      console.error(error);
+      failed = true;
+    } finally {
+      download.disabled = Boolean(video.error);
+      download.textContent = downloadLabel();
+    }
+  };
+  window.addEventListener('pagehide', event => {
+    if (!event.persisted && gifUrl) URL.revokeObjectURL(gifUrl);
+  });
   document.querySelector('#language')!.addEventListener('click', () => {
     english = !english;
     const locale = english ? 'en' : 'zh';
@@ -149,7 +201,7 @@ const locales = ['zh', 'en'] as const;
   section { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: center;
     gap: 8%; padding: 64px 10%; min-height: 62vh; }
   figure { margin: 0; display: grid; place-items: center; }
-  img { height: auto; max-height: 52vh; object-fit: contain; }
+  video { max-width: 100%; height: auto; max-height: 52vh; object-fit: contain; }
   article, figure { min-width: 0; overflow-wrap: anywhere; }
   h1, h2 { font: 400 clamp(26px, 3vw, 42px)/1.3 var(--font-display); margin: 0; }
   p { color: var(--color-muted); margin: 14px 0 24px; }
@@ -157,10 +209,10 @@ const locales = ['zh', 'en'] as const;
   .tags { color: var(--color-body); }
   .tags a:hover { text-decoration: underline; }
   .actions { margin-top: 32px; text-align: center; }
-  .actions a { min-width: 11em; }
   #copy { min-width: 8em; }
   .actions > *, .prev, .next { background: var(--color-surface); padding: 15px 22px; border-radius: var(--radius-pill); }
-  .actions a { background: var(--color-ink); color: var(--color-surface); }
+  #download:disabled { cursor: default; }
+  #download { min-width: 11em; background: var(--color-ink); color: var(--color-surface); }
   .prev, .next { position: absolute; top: 50%; transform: translateY(-50%); font: 32px/44px var(--font-text); padding: 0; width: 44px; text-align: center; }
   .prev { left: 0; }
   .next { right: 0; }
@@ -169,7 +221,7 @@ const locales = ['zh', 'en'] as const;
   @media (max-width: 740px) {
     section { display: block; padding: 16px 4% 0; }
     figure { height: 40svh; padding: 0 40px; margin-bottom: 32px; }
-    img { max-height: 40svh; }
+    video { max-height: 40svh; }
     .prev, .next { top: calc(20svh + 16px); }
     .related { grid-template-columns: repeat(2, 1fr); gap: 16px; }
     .brand { font-size: 22px; padding-inline: 16px; }

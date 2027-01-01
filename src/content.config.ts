@@ -5,7 +5,7 @@ const assetUrl = z
   .string()
   .refine(
     (val) => val.startsWith('/') || val.startsWith('https://') || val.startsWith('http://'),
-    'Must be a root-relative path (e.g. /memes/foo.gif) or an HTTP(S) URL'
+    'Must be a root-relative path (e.g. /memes/foo.mp4) or an HTTP(S) URL'
   );
 
 const memes = defineCollection({
@@ -16,7 +16,8 @@ const memes = defineCollection({
       zh: z.string().min(1),
       en: z.string().min(1),
     }),
-    gif: assetUrl,
+    video: assetUrl.refine(value => !value.startsWith('/') || value.endsWith('.mp4'), 'Expected local .mp4 path'),
+    fps: z.number().positive().optional(),
     poster: assetUrl.optional(),
     width: z.number().int().positive(),
     height: z.number().int().positive(),
@@ -27,6 +28,9 @@ const memes = defineCollection({
     keywords: z.array(z.string()).default([]),
     source: z.string().optional(),
     createdAt: z.string().date().optional(),
+  }).refine(data => data.video.startsWith('/') || data.fps !== undefined, {
+    message: 'Remote MP4 files require the source fps for GIF export',
+    path: ['fps'],
   }),
 });
 

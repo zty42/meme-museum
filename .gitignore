@@ -23,7 +23,7 @@ pnpm-debug.log*
 # wrangler local state
 .wrangler/
 
-# generated static GIF posters (rebuilt automatically in CI/build)
+# generated static MP4 posters (rebuilt automatically in CI/build)
 public/memes/posters/
 
 # local tool files

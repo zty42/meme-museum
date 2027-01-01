@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { inspectVideo, videoFrame } from './media.mjs';
 import sharp from 'sharp';
 
 const cell = 200;
@@ -10,11 +11,13 @@ const background = '#f0f0f0';
 
 async function preview(file) {
   if (!file || process.argv.length !== 3) {
-    throw new Error('Usage: pnpm run preview-gif <file.gif>');
+    throw new Error('Usage: pnpm run preview-media <file.mp4|file.gif>');
   }
-  const data = await readFile(file);
-  const { format, pages = 1 } = await sharp(data).metadata();
-  if (format !== 'gif') throw new Error('Expected a GIF file');
+  const video = /\.mp4$/i.test(file);
+  const data = video ? null : await readFile(file);
+  const meta = video ? inspectVideo(file) : await sharp(data).metadata();
+  if (!video && meta.format !== 'gif') throw new Error('Expected a GIF or MP4 file');
+  const pages = video ? meta.times.length : (meta.pages ?? 1);
 
   // Include both endpoints and reuse tiles for animations shorter than nine frames.
   const tiles = new Map();
@@ -22,7 +25,8 @@ async function preview(file) {
   for (let i = 0; i < 9; i++) {
     const page = Math.round(i * (pages - 1) / 8);
     if (!tiles.has(page)) {
-      const tile = await sharp(data, { page })
+      const image = video ? sharp(videoFrame(file, page)) : sharp(data, { page });
+      const tile = await image
         .resize(cell, cell, { fit: 'contain', background, withoutEnlargement: true })
         .flatten({ background })
         .png().toBuffer();

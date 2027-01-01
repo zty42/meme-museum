@@ -6,8 +6,6 @@ interface Props {
 }
 
 const { meme } = Astro.props;
-const initialSrc = meme.poster ?? meme.gif;
-const hasPoster = Boolean(meme.poster);
 const searchText = [
   meme.title.zh,
   meme.title.en,
@@ -32,29 +30,27 @@ const displayHeight = Math.round(meme.height * scale);
   data-title-zh={meme.title.zh}
   data-title-en={meme.title.en}
   data-search={searchText}
-  data-gif={meme.gif}
-  data-poster={meme.poster ?? ''}
-  data-has-poster={hasPoster ? 'true' : 'false'}
+  data-video={meme.video}
 >
   <a
     href={`/meme/${meme.id}/`}
     class="cell-button"
+    style={`width: ${displayWidth}px;`}
     aria-label={meme.title.en}
   >
     <span
       class="artwork-frame"
-      style={`width: min(${displayWidth}px, 100%); aspect-ratio: ${meme.width} / ${meme.height};`}
+      style={`view-transition-name: meme-${meme.id}; aspect-ratio: ${meme.width} / ${meme.height};`}
     >
-      <img
-        src={initialSrc}
-        style={`view-transition-name: gif-${meme.id}`}
+      {meme.poster && <img
+        src={meme.poster}
         alt={meme.title.en}
         width={displayWidth}
         height={displayHeight}
         loading="lazy"
         decoding="async"
         class="artwork-img"
-      />
+      />}
     </span>
   </a>
 </article>
@@ -93,12 +89,19 @@ const displayHeight = Math.round(meme.height * scale);
   }
 
   .artwork-frame {
+    width: 100%;
+    position: relative;
     display: block;
     background-color: var(--color-surface-subtle);
     overflow: hidden;
   }
 
-  .artwork-img {
+  .artwork-frame :global(video) {
+    position: absolute;
+    inset: 0;
+  }
+
+  .artwork-img, .artwork-frame :global(video) {
     width: 100%;
     height: 100%;
     object-fit: contain;

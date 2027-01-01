@@ -5,7 +5,7 @@
       "zh": "跨年兔子：萝卜蘑菇云",
       "en": "New Year Bunny: Radish Mushroom Cloud"
     },
-    "gif": "/memes/bunny-radish-boom.gif",
+    "video": "/memes/bunny-radish-boom.mp4",
     "poster": "/memes/posters/bunny-radish-boom.webp",
     "width": 250,
     "height": 250,
@@ -22,7 +22,7 @@
       "zh": "被咪打劫",
       "en": "Robbed by a Cat"
     },
-    "gif": "/memes/cat-robbery.gif",
+    "video": "/memes/cat-robbery.mp4",
     "poster": "/memes/posters/cat-robbery.webp",
     "width": 290,
     "height": 374,
@@ -61,7 +61,7 @@
       "zh": "猫猫警报",
       "en": "Cat on Alert"
     },
-    "gif": "/memes/cat-with-warning-light.gif",
+    "video": "/memes/cat-with-warning-light.mp4",
     "poster": "/memes/posters/cat-with-warning-light.webp",
     "width": 400,
     "height": 400,
@@ -89,7 +89,7 @@
       "zh": "握个爪，成交",
       "en": "Shake on It"
     },
-    "gif": "/memes/cats-handshake-deal.gif",
+    "video": "/memes/cats-handshake-deal.mp4",
     "poster": "/memes/posters/cats-handshake-deal.webp",
     "width": 400,
     "height": 400,
@@ -116,7 +116,7 @@
       "zh": "小猫穿羽绒服",
       "en": "Kitten in a Puffer Jacket"
     },
-    "gif": "/memes/kitten-in-puffer-jacket.gif",
+    "video": "/memes/kitten-in-puffer-jacket.mp4",
     "poster": "/memes/posters/kitten-in-puffer-jacket.webp",
     "width": 320,
     "height": 320,
@@ -144,7 +144,7 @@
       "zh": "橘猫抱小猫",
       "en": "Orange Cat Holding a Kitten"
     },
-    "gif": "/memes/orange-cat-holding-kitten.gif",
+    "video": "/memes/orange-cat-holding-kitten.mp4",
     "poster": "/memes/posters/orange-cat-holding-kitten.webp",
     "width": 400,
     "height": 278,
@@ -172,7 +172,7 @@
       "zh": "两只橘猫贴贴",
       "en": "Two Orange Cats Cuddling"
     },
-    "gif": "/memes/two-orange-cats-cuddling.gif",
+    "video": "/memes/two-orange-cats-cuddling.mp4",
     "poster": "/memes/posters/two-orange-cats-cuddling.webp",
     "width": 240,
     "height": 210,

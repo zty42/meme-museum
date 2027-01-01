@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateIds, versionAsset } from '../src/lib/assets.ts';
 import { readLocale, localeSearch } from '../src/lib/locale.ts';
-import { guardImage } from '../src/lib/playback.ts';
+import { framePlan } from '../src/lib/gif.ts';
+import sharp from 'sharp';
 import memes from '../src/data/memes.json' with { type: 'json' };
 
 test('explicit English survives navigation without replacing saved Chinese', (t) => {
@@ -24,24 +25,45 @@ test('reject duplicate IDs before collection deduplication', () => {
   assert.throws(() => validateIds([{ id: 'a' }, { id: 'a' }]), /duplicate/);
 });
 
-test('validate local GIFs, keep remote URLs unchanged', async () => {
-  const remote = 'https://example.org/meme.gif?token=abc';
-  assert.equal(await versionAsset(remote), remote);
-  await assert.rejects(versionAsset('/missing-file.gif'), /ENOENT/);
-  const item = memes.find(m => m.gif.startsWith('/'));
+test('local MP4 metadata, content hashes and remote URLs', async () => {
+  const remote = 'https://example.org/meme.mp4?token=abc';
+  assert.equal((await versionAsset(remote)).url, remote);
+  await assert.rejects(versionAsset('/missing-file.mp4'), /ENOENT/);
+  await assert.rejects(versionAsset('//example.com/clip.mp4'), /Invalid local/);
+  const item = memes.find(m => m.video.startsWith('/'));
   if (!item) return;
-  const versioned = await versionAsset(item.gif, item);
-  assert.match(versioned, /[?&]v=[a-f0-9]{16}/);
-  await assert.rejects(versionAsset(item.gif, { ...item, width: item.width + 1 }), /expected GIF/);
+  const { url, times } = await versionAsset(item.video, item);
+  assert.match(url, /[?&]v=[a-f0-9]{16}/);
+  assert.ok(times.length && times.every((t, i) => !i || t > times[i - 1]));
+  await assert.rejects(versionAsset(item.video, { ...item, width: item.width + 1 }), /expected MP4/);
 });
 
-test('cached poster failure falls back to GIF and disables poster restoration', () => {
-  const card = { dataset: { hasPoster: 'true', playing: 'true' } };
-  const img = Object.assign(new EventTarget(), {
-    complete: true, naturalWidth: 0, src: '/a.webp', getAttribute() { return this.src; },
-  });
-  guardImage(img, '/a.gif', card);
-  assert.equal(img.src, '/a.gif');
-  assert.equal(card.dataset.hasPoster, 'false');
-  assert.equal(card.dataset.playing, undefined);
+test('GIF export caps 30 FPS at 15 without cumulative timing drift', () => {
+  const plan = framePlan(2, Array.from({ length: 60 }, (_, i) => i * 1000 / 30));
+  assert.equal(plan.length, 30);
+  assert.equal(plan.reduce((sum, f) => sum + f.delay, 0), 2000);
+  assert.ok(plan.every(f => [60, 70].includes(f.delay) && f.time > 0 && f.time < 2));
+});
+
+test('preserve slow and variable frame delays, including remote frame rates', () => {
+  assert.deepEqual(framePlan(0.35, [0, 80, 170]).map(f => f.delay), [80, 90, 180]);
+  assert.equal(framePlan(2, [], 10).length, 20);
+  assert.equal(framePlan(2, [], 24).length, 30);
+  assert.throws(() => framePlan(Infinity, []), /duration/);
+});
+
+test('worker writes a looping GIF with the requested frame delays and colors', async t => {
+  const replies = [];
+  globalThis.self = { postMessage: value => replies.push(value) };
+  t.after(() => { delete globalThis.self; });
+  await import('../src/lib/gif.worker.js');
+  for (const last of [false, true]) {
+    const pixels = new Uint8ClampedArray(last ? [0, 255, 0, 255] : [255, 0, 0, 255]);
+    self.onmessage({ data: { pixels, width: 1, height: 1, delay: last ? 70 : 60, last } });
+  }
+  assert.equal(replies[0], null);
+  const image = sharp(replies[1], { animated: true });
+  const { format, pages, delay, loop } = await image.metadata();
+  assert.deepEqual({ format, pages, delay, loop }, { format: 'gif', pages: 2, delay: [60, 70], loop: 0 });
+  assert.deepEqual([...await image.removeAlpha().raw().toBuffer()], [255, 0, 0, 0, 255, 0]);
 });

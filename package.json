@@ -5,20 +5,23 @@
   "private": true,
   "packageManager": "pnpm@12.4.2",
   "scripts": {
-    "dev": "astro dev",
+    "dev": "node scripts/generate-posters.mjs && astro dev",
     "build": "node scripts/generate-posters.mjs && astro build",
     "preview": "wrangler dev",
     "check": "astro check",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
-    "preview-gif": "node scripts/preview-gif.mjs",
+    "preview-media": "node scripts/preview-media.mjs",
     "posters": "node scripts/generate-posters.mjs",
     "deploy": "pnpm run build && wrangler deploy"
   },
   "dependencies": {
-    "astro": "^5.7.0"
+    "astro": "^5.7.0",
+    "gifenc": "1.0.3"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "@ffprobe-installer/ffprobe": "^2.1.2",
     "sharp": "^0.34.1",
     "typescript": "^5.8.3",
     "wrangler": "^4.14.0"

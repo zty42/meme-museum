@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFile, writeFile, readdir, mkdir, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { videoFrame } from './media.mjs';
 import sharp from 'sharp';
 
 const MEMES_DIR = path.resolve('public/memes');
@@ -22,25 +23,27 @@ async function main() {
 
   await mkdir('.astro/posters', { recursive: true });
   const entries = await readdir(MEMES_DIR, { withFileTypes: true });
-  const gifFiles = entries
-    .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.gif'))
+  if (entries.some(entry => entry.isFile() && /\.gif$/i.test(entry.name))) {
+    throw new Error('Move source GIFs outside public/memes before building. See docs/meme-import.md.');
+  }
+  const videos = entries
+    .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.mp4'))
     .map((entry) => entry.name)
     .sort();
 
-  if (gifFiles.length === 0) {
-    console.log('No .gif files found in public/memes/');
+  if (videos.length === 0) {
+    console.log('No .mp4 files found in public/memes/');
     return;
   }
 
   let generated = 0;
   let skipped = 0;
 
-  for (const filename of gifFiles) {
+  for (const filename of videos) {
     const inputPath = path.join(MEMES_DIR, filename);
     const stem = path.basename(filename, path.extname(filename));
     const outputPath = path.join(POSTERS_DIR, `${stem}.webp`);
 
-    const gifStat = await stat(inputPath);
     const data = await readFile(inputPath);
     const hash = createHash('sha256').update(data).digest('hex');
     const stamp = path.join('.astro/posters', filename + '.sha256');
@@ -49,18 +52,18 @@ async function main() {
       continue;
     }
 
-    const image = sharp(data, { animated: false, page: 0 });
+    const image = sharp(videoFrame(inputPath));
     const meta = await image.metadata();
 
     await image.webp({ quality: 82 }).toFile(outputPath);
 
     await writeFile(stamp, hash);
     const posterStat = await stat(outputPath);
-    const gifKb = (gifStat.size / 1024).toFixed(1);
+    const videoKb = (data.length / 1024).toFixed(1);
     const posterKb = (posterStat.size / 1024).toFixed(1);
 
     console.log(
-      `✓ ${filename.padEnd(28)} ${meta.width}x${meta.height}  GIF ${gifKb}KB -> WebP ${posterKb}KB`
+      `✓ ${filename.padEnd(28)} ${meta.width}x${meta.height}  MP4 ${videoKb}KB -> WebP ${posterKb}KB`
     );
     generated += 1;
   }

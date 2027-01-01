@@ -7,15 +7,15 @@ This file provides guidance for AI coding agents working on **Meme Museum** (`fu
 - **Framework**: Astro 5 (`output: 'static'`, pure SSG, zero SSR adapter).
 - **Deployment**: Cloudflare Workers Static Assets (`wrangler.jsonc` serving `./dist` with `not_found_handling: "404-page"`, static cache headers in `public/_headers`).
 - **Data Storage**: Zero database. All meme metadata lives in `src/data/memes.json` and is loaded at build time via Astro Content Collections (`file()` loader in `src/content.config.ts`). `memes.json` is never copied to `dist/`.
-- **Assets & Posters**: Animated GIFs live in `public/memes/*.gif` (or external HTTP/HTTPS URLs such as Cloudflare R2). Static first-frame WebP posters are generated into `public/memes/posters/*.webp` by `scripts/generate-posters.mjs` (incremental; gitignored; automatically executed as part of `pnpm run build`).
+- **Assets & Posters**: Silent H.264 MP4s live in `public/memes/*.mp4` or on a CORS-enabled remote host. WebP posters are generated incrementally by `scripts/generate-posters.mjs` during dev/build and are gitignored. GIF downloads use a lazy browser worker capped at 15 FPS. Keep source GIFs outside `public/`.
 - **UI & Theme**: Minimalist museum-wall aesthetic (`#f0f0f0` light / `#111111` dark canvas, borderless floating top pill, dedicated detail pages at `src/pages/meme/[id].astro`). Default locale is English (`en`) with `EN / 中` bilingual toggle and cross-language search. Three-state theme toggle (`system` / `light` / `dark`) in `src/components/ThemeToggle.astro` using Kubai duotone icons, initialized before paint in `src/layouts/BaseLayout.astro`.
 
 ## Key Commands
 
 ```bash
 pnpm run dev        # Start Astro dev server
-pnpm run preview-gif <file.gif>  # Print the temporary path of a local 3×3 PNG preview
-pnpm run posters    # Incrementally generate WebP posters from public/memes/*.gif (pass --force to rebuild all)
+pnpm run preview-media <file.mp4|file.gif>  # Print the temporary path of a local 3×3 PNG preview
+pnpm run posters    # Incrementally generate WebP posters from public/memes/*.mp4 (pass --force to rebuild all)
 pnpm run check      # Run astro check (validates TypeScript, Astro templates, and memes.json Zod schema)
 pnpm run build      # Generate missing posters + build static site to ./dist
 pnpm run preview    # Preview ./dist locally with Wrangler
