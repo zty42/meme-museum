@@ -25,3 +25,7 @@ pnpm-debug.log*
 
 # generated static GIF posters (rebuilt automatically in CI/build)
 public/memes/posters/
+
+# local tool files
+.workbuddy/
+*.miora

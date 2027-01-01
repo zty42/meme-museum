@@ -41,6 +41,19 @@
 }
 ```
 
+## Optional first step for X post links
+
+When asked to import from X, limit the batch to the requested posts. Keep downloads and conversions in a fresh temporary directory per attachment.
+
+1. Extract the handle and numeric post ID from the link. Request `https://api.fxtwitter.com/<handle>/status/<id>` with `curl -fsS`. Require `code: 200` and select entries in `tweet.media.all` with `type: "gif"`. If unavailable, report the issue and skip the post. Do not substitute a thumbnail or an ordinary video.
+2. Download each selected HTTPS `url` from `video.twimg.com` with `curl -fsS -o input.mp4 "$url"`. X often serves GIFs as MP4. If the content is already a GIF, keep its original bytes. For MP4, use an available FFmpeg executable (a verified bundled binary also works) and [generate a palette](https://ffmpeg.org/ffmpeg-filters.html#palettegen) without forcing a new size or frame rate:
+
+   ```bash
+   ffmpeg -i input.mp4 -filter_complex 'split[a][b];[a]palettegen[p];[b][p]paletteuse' -loop 0 output.gif
+   ```
+
+3. Follow the workflow below using the temporary GIFs for duplicate checks and previews. Compare existing `source` links by post ID as well as file hashes, checking individual attachments for multi-GIF posts. Move only accepted GIFs into `public/memes/` at step 3. Set `source` to `https://x.com/<handle>/status/<id>` and use the local GIF path for `gif`.
+
 ## Agent workflow for “把新增的表情包入库”
 
 Maintain `src/data/memes.json` directly. Process all new local GIFs unless the user specifies a narrower scope.
